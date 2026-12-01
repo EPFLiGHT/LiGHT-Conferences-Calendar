@@ -225,9 +225,18 @@
   year: 2027
   id: icml27
   full_name: Forty-fourth International Conference on Machine Learning
-  link: https://icml.cc
+  link: https://icml.cc/Conferences/2027
+  deadlines:
+    - type: paper_abstract
+      due: 2027-01-14 23:59
+    - type: paper
+      due: 2027-01-22 23:59
   timezone: UTC-12
-  place: South America
+  place: Rio de Janeiro, Brazil
+  date: Jul 31 - Aug 6, 2027
+  start: '2027-07-31'
+  end: '2027-08-06'
+  paperslink: https://icml.cc/Conferences/2027/CallForPapers
   sub: ML
   type: conference
 
@@ -735,6 +744,23 @@
   date: June 28-30, 2026
   start: '2026-06-28'
   end: '2026-06-30'
+  paperslink: https://chil.ahli.cc/submit/call-for-papers/
+  sub: Health AI
+  type: conference
+
+- title: CHIL
+  year: 2027
+  id: chil27
+  full_name: 8th Annual Conference on Health, Inference, and Learning
+  link: https://chil.ahli.cc/
+  deadlines:
+    - type: paper
+      due: 2027-02-03 23:59
+  timezone: UTC-12
+  place: Chicago, Illinois, USA
+  date: Jun 28-30, 2027
+  start: '2027-06-28'
+  end: '2027-06-30'
   paperslink: https://chil.ahli.cc/submit/call-for-papers/
   sub: Health AI
   type: conference
