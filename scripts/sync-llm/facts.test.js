@@ -47,9 +47,22 @@ describe('resolveZone', () => {
     ['ET', 'America/New_York'], ['Eastern Time', 'America/New_York'],
     ['CT', 'America/Chicago'], ['Central Time', 'America/Chicago'],
     ['MT', 'America/Denver'], ['Mountain Time', 'America/Denver'],
+    ['Pacific Standard Time', 'America/Los_Angeles'],
+    ['Eastern Daylight Time', 'America/New_York'],
   ])('maps the US name %s to %s', (text, zone) => {
     expect(resolveZone(text)).toBe(zone);
     expect(resolveZone(text.toLowerCase())).toBe(zone);
+  });
+
+  it('reads a name followed by its abbreviation in parentheses', () => {
+    expect(resolveZone('Pacific Standard Time (PST)')).toBe('America/Los_Angeles');
+    expect(resolveZone('Central European Time (CET)')).toBe('CET');
+    expect(resolveZone('Klingon Standard (KST)')).toBeNull();
+  });
+
+  it('reads a winter Pacific Standard Time deadline at UTC-8', () => {
+    const dt = parseDeadline({ date: '2027-02-11', time: '23:59', timezone_text: 'Pacific Standard Time (PST)' }, 'UTC-12');
+    expect(dt.toISO()).toBe('2027-02-12T07:59:00.000Z');
   });
 
   it('does not read Central European Time as US Central', () => {
