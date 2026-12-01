@@ -831,6 +831,17 @@
   sub: Health AI
   type: summit
 
+- title: BMJ Future Health Europe
+  year: 2027
+  id: bmjfhe27
+  deadline_status: attendance
+  full_name: BMJ Future Health Europe Conference
+  link: https://futurehealth.bmj.com/bmj-future-health-europe
+  timezone: Europe/London
+  place: London
+  sub: Health AI
+  type: summit
+
 - title: MozFest
   year: 2026
   id: mozfest26
