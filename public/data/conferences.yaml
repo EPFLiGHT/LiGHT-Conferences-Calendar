@@ -1570,16 +1570,18 @@
 - title: MICCAI
   year: 2027
   id: miccai27
-  deadline_status: tba
   full_name: 30th International Conference on Medical Image Computing and Computer Assisted Intervention
   link: https://conferences.miccai.org/2027/en/
   deadlines:
+    - type: other
+      label: Workshop, challenge or tutorial LOI
+      due: 2026-12-04 19:59
     - type: proposal
       due: 2027-01-08 19:59
     - type: paper_abstract
-      due: 2027-02-11 23:59
+      due: 2027-02-11 19:59
     - type: paper
-      due: 2027-02-25 23:59
+      due: 2027-02-25 19:59
     - type: presenter_registration
       due: 2027-06-25 23:59
   timezone: UTC-12
