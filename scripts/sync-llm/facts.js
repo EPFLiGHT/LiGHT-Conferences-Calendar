@@ -19,8 +19,9 @@ const FIXED_OFFSETS = {
 
 // The US names pages actually write, mapped to locations rather than offsets
 // so the date itself decides DST ("ET" in July is UTC-4, in December UTC-5).
-// Matched whole, with an optional trailing "time": "Central European Time"
-// must fall through to Luxon, not read as US Central.
+// Matched whole, with an optional trailing "time" ("standard time" and
+// "daylight time" too): "Central European Time" must fall through to Luxon,
+// not read as US Central.
 const NAMED_ZONES = {
   pt: 'America/Los_Angeles', pacific: 'America/Los_Angeles',
   et: 'America/New_York', eastern: 'America/New_York',
@@ -38,8 +39,12 @@ export function resolveZone(timezoneText) {
   if (!timezoneText) return null;
   const candidate = timezoneText.trim();
   if (AOE_RE.test(candidate)) return 'UTC-12';
+  // "Pacific Standard Time (PST)": the name, else the abbreviation.
+  const named = candidate.match(/^(.+?)\s*\(([^()]+)\)$/);
+  if (named) return resolveZone(named[1]) ?? resolveZone(named[2]);
   const key = candidate.toLowerCase();
-  const mapped = FIXED_OFFSETS[key] ?? NAMED_ZONES[key.replace(/\s+time$/, '')];
+  const mapped = FIXED_OFFSETS[key]
+    ?? NAMED_ZONES[key.replace(/(?:\s+(?:standard|daylight))?\s+time$/, '')];
   if (mapped) return mapped;
   return DateTime.now().setZone(candidate).isValid ? candidate : null;
 }
