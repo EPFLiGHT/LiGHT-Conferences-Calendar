@@ -739,6 +739,16 @@
   sub: Health AI
   type: conference
 
+- title: CHIL
+  year: 2027
+  id: chil27
+  full_name: Conference on Health, Inference, and Learning
+  link: https://chil.ahli.cc/
+  timezone: UTC-12
+  place: Chicago, Illinois, United States
+  sub: Health AI
+  type: conference
+
 - title: SaTML
   year: 2026
   id: satml26
