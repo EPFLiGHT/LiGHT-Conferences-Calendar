@@ -997,7 +997,7 @@
   deadline_status: attendance
   link: https://www.gmsps2027.gov.sg/
   timezone: Asia/Singapore
-  place: Singapore, Singapore
+  place: Singapore
   date: Sep 1-2, 2027
   start: '2027-09-01'
   end: '2027-09-02'
@@ -1010,7 +1010,7 @@
   year: 2027
   id: ahts27
   deadline_status: attendance
-  full_name: 5th Africa HealthTech Summit
+  full_name: 6th Africa HealthTech Summit
   link: https://healthtechsummit.africa/
   timezone: Africa/Kigali
   place: Kigali, Rwanda
