@@ -1,4 +1,11 @@
 {
+  "africa healthtech summit|2027": {
+    "title": "Africa HealthTech Summit",
+    "full_name": "5th Africa HealthTech Summit",
+    "year": 2027,
+    "link": "https://healthtechsummit.africa/",
+    "proposed": "2026-12-15"
+  },
   "ai house davos|2027": {
     "title": "AI House Davos",
     "full_name": null,
@@ -12,6 +19,13 @@
     "year": 2027,
     "link": "https://www.plusx.ai/",
     "proposed": "2026-10-24"
+  },
+  "apcc conference|2027": {
+    "title": "APCC Annual Conference",
+    "full_name": "Annual Conference of the African Population Cohorts Consortium",
+    "year": 2027,
+    "link": "https://apcc.africa/conference",
+    "proposed": "2026-12-15"
   },
   "basel peace forum|2027": {
     "title": "Basel Peace Forum",
@@ -83,6 +97,34 @@
     "link": "https://www.genevapeaceforum.ch/en/home",
     "proposed": "2026-11-15"
   },
+  "geneva science diplomacy week|2027": {
+    "title": "Geneva Science Diplomacy Week",
+    "full_name": null,
+    "year": 2027,
+    "link": "https://www.gesda.global/geneva-science-diplomacy-week",
+    "proposed": "2026-12-15"
+  },
+  "ghs|2028": {
+    "title": "GHS",
+    "full_name": "Global Health Security Conference",
+    "year": 2028,
+    "link": "https://www.ghsconf.com/",
+    "proposed": "2026-12-15"
+  },
+  "global ministerial summit patient safety|2027": {
+    "title": "Global Ministerial Summit on Patient Safety",
+    "full_name": null,
+    "year": 2027,
+    "link": "https://www.gmsps2027.gov.sg/",
+    "proposed": "2026-12-15"
+  },
+  "hnpw|2027": {
+    "title": "HNPW",
+    "full_name": "Humanitarian Networks and Partnerships Week",
+    "year": 2027,
+    "link": "https://www.unocha.org/events/humanitarian-networks-and-partnerships-week-2027",
+    "proposed": "2026-12-15"
+  },
   "ic forum|2027": {
     "title": "IC Forum",
     "full_name": "International Cooperation Forum",
@@ -96,6 +138,13 @@
     "year": 2027,
     "link": "https://conference.icpic.com/",
     "proposed": "2026-11-15"
+  },
+  "international protection context climate crisis|2026": {
+    "title": "International Protection in the Context of the Climate Crisis",
+    "full_name": "International Protection in the Context of the Climate Crisis: Developments, Challenges and Prospects",
+    "year": 2026,
+    "link": "https://disasterdisplacement.org/news-events/event-international-protection-in-the-context-of-the-climate-crisis-developments-challenges-and-prospects",
+    "proposed": "2026-12-15"
   },
   "international trade forum|2027": {
     "title": "International Trade Forum",
@@ -187,5 +236,33 @@
     "year": 2026,
     "link": "https://www.genevaenvironmentnetwork.org/events/15th-united-nations-forum-on-business-and-human-rights",
     "proposed": "2026-11-15"
+  },
+  "whs regional meeting|2027": {
+    "title": "WHS Regional Meeting",
+    "full_name": "World Health Summit Regional Meeting",
+    "year": 2027,
+    "link": "https://whshongkong2027.com/en",
+    "proposed": "2026-12-15"
+  },
+  "whs|2027": {
+    "title": "WHS",
+    "full_name": "World Health Summit",
+    "year": 2027,
+    "link": "https://www.worldhealthsummit.org/events/annual-whs",
+    "proposed": "2026-12-15"
+  },
+  "womenlift health global summit|2027": {
+    "title": "WomenLift Health Global Summit",
+    "full_name": null,
+    "year": 2027,
+    "link": "https://www.womenlifthealth.org/event/womenlift-health-global-summit-2027",
+    "proposed": "2026-12-15"
+  },
+  "wsis forum|2027": {
+    "title": "WSIS Forum",
+    "full_name": null,
+    "year": 2027,
+    "link": "https://www.itu.int/net4/wsis/forum/2026/Home/2027",
+    "proposed": "2026-12-15"
   }
 }
