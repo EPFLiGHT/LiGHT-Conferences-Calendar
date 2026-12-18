@@ -155,5 +155,9 @@
   "WSIS Forum": {
     "url": "https://www.itu.int/net4/wsis/forum/2026/Home/Consultations",
     "attendance": true
+  },
+  "Sovereign AI Summit": {
+    "url": "https://sovereignai-summit.mistral.ai/",
+    "attendance": true
   }
 }

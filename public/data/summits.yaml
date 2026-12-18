@@ -1047,3 +1047,17 @@
     - AI
     - Global Affairs
   type: summit
+
+- title: Sovereign AI Summit
+  year: 2027
+  id: sovereignaisummit27
+  deadline_status: attendance
+  link: https://sovereignai-summit.mistral.ai/
+  timezone: Europe/Paris
+  place: Paris, France
+  date: Apr 13, 2027
+  start: '2027-04-13'
+  end: '2027-04-13'
+  sub: AI
+  type: summit
+  note: Hosted by Mistral; tickets on sale.
