@@ -70,13 +70,16 @@ ${Object.values(TOPICS).map((t) => `- ${t}`).join('\n')}
 Two exceptions qualify outside Switzerland. Global and public health events qualify anywhere in the world
 when they are major continental or global gatherings, such as those convened by WHO, Africa CDC, the African
 Union, global health agencies, foundations or networks, above all on health in low- and middle-income
-countries: the International Conference on Public Health in Africa (CPHIA) and BMJ Future Health Europe are
-typical. And events on any of the topics above qualify when held in Africa, or when they are about Africa
-wherever held, such as the Global AI Summit on Africa and the Africa HealthTech Summit. Outside Switzerland,
-skip local meetings and congresses of one medical specialty.
+countries: the International Conference on Public Health in Africa (CPHIA), BMJ Future Health Europe, the
+World Health Summit and its Regional Meetings, the WomenLift Health Global Summit and the Global Ministerial
+Summit on Patient Safety are typical. And events on any of the topics above qualify when held in Africa, or
+when they are about Africa wherever held, such as the Global AI Summit on Africa, the Africa HealthTech Summit
+and the African Population Cohorts Consortium (APCC) Annual Conference. Outside Switzerland, skip local
+meetings, congresses of one medical specialty and the Global Health Security Conference.
 Closest fits are events on international cooperation, humanitarian aid, global health or the governance of AI,
 often convened by the Swiss government, International Geneva, UN agencies or major NGOs: the IC Forum, the
-Geneva AI Summit, GESDA's Anticipation Summit, the Medicus Mundi Switzerland Symposium and AI House Davos are
+Geneva AI Summit, the Humanitarian Networks and Partnerships Week, GESDA's Anticipation Summit and Geneva
+Science Diplomacy Week, the WSIS Forum, the Medicus Mundi Switzerland Symposium and AI House Davos are
 typical. So are peace forums (the Geneva Peace Forum, the Caux Arts and Peace Forum) and public health
 conferences held in Switzerland (the Swiss Public Health Conference, KATAMED on disaster health, ICPIC on
 infection prevention).

@@ -2053,22 +2053,6 @@
   type: conference
   note: Africa CDC's flagship conference; pre-events on Nov 22.
 
-- title: International Protection in the Context of the Climate Crisis
-  year: 2026
-  id: internationalprotectioninthecontextoftheclimatecrisis26
-  deadline_status: attendance
-  full_name: 'International Protection in the Context of the Climate Crisis: Developments, Challenges and Prospects'
-  link: https://disasterdisplacement.org/news-events/event-international-protection-in-the-context-of-the-climate-crisis-developments-challenges-and-prospects
-  timezone: Europe/Zurich
-  place: Geneva, Switzerland
-  date: Dec 15, 2026
-  start: '2026-12-15'
-  end: '2026-12-15'
-  sub:
-    - Global Health
-    - Global Affairs
-  type: conference
-
 - title: WHS
   year: 2027
   id: whs27
@@ -2080,20 +2064,6 @@
   date: Oct 10-12, 2027
   start: '2027-10-10'
   end: '2027-10-12'
-  sub: Global Health
-  type: conference
-
-- title: GHS
-  year: 2028
-  id: ghs28
-  deadline_status: attendance
-  full_name: Global Health Security Conference
-  link: https://www.ghsconf.com/
-  timezone: Australia/Brisbane
-  place: Brisbane, Australia
-  date: Jun 20-23, 2028
-  start: '2028-06-20'
-  end: '2028-06-23'
   sub: Global Health
   type: conference
 
