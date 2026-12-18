@@ -3,8 +3,8 @@
  * scripts/sync-llm/gates.js: nothing is repaired, only kept or dropped with a
  * reason. An event survives when it is not a kind the criteria skip, its dates
  * quote is on the page and shows the dates, its name and city appear on the
- * page, the city is in Switzerland (or, for a health event or one in or about
- * Africa, has a real time zone), the event starts inside the window, and a
+ * page, the city is in Switzerland (or, for a health or AI event or one in or
+ * about Africa, has a real time zone), the event starts inside the window, and a
  * one-day event whose quote gives its hours runs for at least four of them.
  * A link the page does not carry is replaced by the page itself, so a draft
  * never points at an invented URL; a calls link it does not carry is dropped.
@@ -105,16 +105,17 @@ function cityOnPage(city, haystack) {
 
 /**
  * Where an event is held, for a calendar entry's place and timezone. Outside
- * Switzerland, only a health event or one held in or named for Africa counts.
+ * Switzerland, only a health or AI event or one held in or named for Africa counts.
  * @param {object} ev Raw EVENTS_SCHEMA item.
  * @param {string} haystack normalize()d page text.
  * @returns {{city: string, country: string, timezone: string}|string} The
  *   place, or why it does not count.
  */
 function placeOf(ev, haystack) {
-  const swiss = cityOnPage(ev.city ?? '', haystack);
-  if (swiss) return { city: swiss, country: 'Switzerland', timezone: 'Europe/Zurich' };
   const country = (ev.country ?? '').trim();
+  // Only when reported as Swiss: "2027 Nairobi" reads like a Swiss postcode and town.
+  const swiss = !country || new RegExp(COUNTRY, 'i').test(country) ? cityOnPage(ev.city ?? '', haystack) : null;
+  if (swiss) return { city: swiss, country: 'Switzerland', timezone: 'Europe/Zurich' };
   const counts = ev.topics.some((t) => WORLDWIDE_TOPICS.has(t))
     || AFRICAN_COUNTRIES.has(countryKey(country))
     || ABOUT_AFRICA_RE.test(`${ev.title} ${ev.full_name ?? ''}`);

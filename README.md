@@ -182,15 +182,16 @@ deadline is pinned on its own item with `pin: true`.
 
 The syncs only update events the calendar already has. A third monthly Action (`pnpm discover:events`)
 looks for new ones: high-level events held in Switzerland on humanitarian aid, AI, diplomacy, frontier
-science, policy or foresight (GESDA, the St. Gallen Symposium, the Geneva AI Summit), plus major global and
-public health events anywhere in the world (CPHIA) and events on any of these topics held in or about
-Africa. It reads the pages listed in `scripts/discover-events/sources.json`, then runs one OpenAI web
-search per topic, plus one for Africa. As with the syncs, dates, city and name must all appear on the page, and courses,
-talks, webinars and UN body sessions are skipped. Strong fits are drafted into the YAML of a pull request
-and remembered in `scripts/discover-events/seen.json`, so a draft deleted in review is not proposed
-again; possible fits are only listed in the PR body. What counts as a fit lives in
-`scripts/discover-events/criteria.js`. It uses the same model as the deadline sync (gpt-5.6-sol), and a
-run costs roughly $1 to $2; `--dry-run` writes nothing and `--no-search` reads the sources only.
+science, policy or foresight (GESDA, the St. Gallen Symposium, the Geneva AI Summit), plus major global
+and public health events (CPHIA) and AI events (the Sovereign AI Summit) anywhere in the world, and
+events on any of these topics held in or about Africa. It reads the pages listed in
+`scripts/discover-events/sources.json`, then runs one OpenAI web search per topic, plus one for Africa.
+As with the syncs, dates, city and name must all appear on the page, and courses, talks, webinars and UN
+body sessions are skipped. Strong fits are drafted into the YAML of a pull request and remembered in
+`scripts/discover-events/seen.json`, so a draft deleted in review is not proposed again; possible fits
+are only listed in the PR body. What counts as a fit lives in `scripts/discover-events/criteria.js`. It
+uses the same model as the deadline sync (gpt-5.6-sol), and a run costs roughly $2 to $3; `--dry-run`
+writes nothing and `--no-search` reads the sources only.
 
 ## Stack
 

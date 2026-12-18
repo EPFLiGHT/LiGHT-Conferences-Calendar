@@ -132,18 +132,39 @@ describe('validateEvents', () => {
       expect(check([abroad({ city: 'Addis Ababa, Ethiopia' })], { pageText: page }).events[0].city).toBe('Addis Ababa');
     });
 
+    it('keeps an AI event', () => {
+      const paris = 'Sovereign AI Summit. 13 April 2027, Carrousel du Louvre, Paris, France.';
+      const ai = raw({
+        title: 'Sovereign AI Summit', start_date: '2027-04-13', end_date: null, dates_evidence: '13 April 2027',
+        city: 'Paris', country: 'France', timezone: 'Europe/Paris', topics: ['ai'],
+      });
+      const { events, dropped } = check([ai], { pageText: paris });
+      expect(dropped).toEqual([]);
+      expect(events[0]).toMatchObject({ city: 'Paris', country: 'France', timezone: 'Europe/Paris' });
+    });
+
     it('keeps an event on any topic held in Africa or named for it', () => {
-      expect(check([abroad({ topics: ['ai_digital'] })], { pageText: page }).events).toHaveLength(1);
+      expect(check([abroad({ topics: ['digital'] })], { pageText: page }).events).toHaveLength(1);
       const brussels = 'EU-Africa Digital Forum. November 23-27, 2026, Brussels, Belgium.';
       const named = abroad({
-        title: 'EU-Africa Digital Forum', city: 'Brussels', country: 'Belgium', timezone: 'Europe/Brussels', topics: ['ai_digital'],
+        title: 'EU-Africa Digital Forum', city: 'Brussels', country: 'Belgium', timezone: 'Europe/Brussels', topics: ['digital'],
       });
       expect(check([named], { pageText: brussels }).events).toHaveLength(1);
     });
 
+    it('does not read a year before a foreign city as a Swiss postcode', () => {
+      const nairobi = 'AIFOD Global Summit. 17-19 February 2027 Nairobi, Kenya. Secretariat: Geneva, Switzerland.';
+      const ev = raw({
+        title: 'AIFOD Global Summit', start_date: '2027-02-17', end_date: '2027-02-19', dates_evidence: '17-19 February 2027',
+        city: 'Nairobi', country: 'Kenya', timezone: 'Africa/Nairobi', topics: ['ai'],
+      });
+      expect(check([ev], { pageText: nairobi }).events[0])
+        .toMatchObject({ city: 'Nairobi', country: 'Kenya', timezone: 'Africa/Nairobi' });
+    });
+
     it('drops an event elsewhere on another topic, or without its city on the page or a real time zone', () => {
       const vienna = 'Alpine Futures Summit. 28 - 29 April 2027, Vienna, Austria.';
-      const elsewhere = raw({ city: 'Vienna', country: 'Austria', timezone: 'Europe/Vienna', topics: ['ai_digital'] });
+      const elsewhere = raw({ city: 'Vienna', country: 'Austria', timezone: 'Europe/Vienna', topics: ['digital'] });
       expect(check([elsewhere], { pageText: vienna }).dropped[0]).toMatch(/not in Switzerland/);
       expect(check([abroad({ city: 'Nairobi', country: 'Kenya' })], { pageText: page }).dropped[0]).toMatch(/"Nairobi" is not on the page/);
       expect(check([abroad({ timezone: 'East Africa Time' })], { pageText: page }).dropped[0]).toMatch(/not a real one/);

@@ -62,7 +62,7 @@ const RULES = `Rules:
 - List only events this page announces that qualify, and nothing about them that the page does not state.
   Never infer, estimate or guess a date. If no event qualifies, return an empty list.
 - Only events held in person and starting within the window above: in Switzerland, anywhere in the world
-  for global and public health events, or in or about Africa for any topic.
+  for global and public health events and major AI events, or in or about Africa for any topic.
 - "dates_evidence" is page text copied unchanged that shows the dates and the year. When the year sits in a
   heading or earlier line, quote from the year through the dates, copying every character in between.
 - "kind" says what the event is, judged from the page: an association's general assembly or an alumni

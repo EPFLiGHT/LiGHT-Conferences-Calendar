@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { findLeads, CALLS_PER_SEARCH } from './search.js';
-import { SEARCHES } from './criteria.js';
+import { SEARCHES, TOPICS, WORLDWIDE_TOPICS } from './criteria.js';
 import { TODAY, fakeLlm, jsonReply } from '../sync-llm/test-helpers.js';
 
 const bySwiss = (swiss) => SEARCHES.find((s) => Boolean(s.swiss) === swiss);
@@ -27,6 +27,13 @@ describe('findLeads', () => {
     await findLeads(llm, { search: bySwiss(false), today: TODAY, known: [] });
     expect(llm.requests[0].tools[0]).not.toHaveProperty('user_location');
     expect(llm.requests[0].input[0].content).toContain(`Search for ${bySwiss(false).ask}.`);
+  });
+
+  it.each(['global_health', 'ai'])('searches the whole world for %s, as the gates accept it', (key) => {
+    expect(WORLDWIDE_TOPICS.has(key)).toBe(true);
+    const searches = SEARCHES.filter((s) => s.label === TOPICS[key]);
+    expect(searches).toHaveLength(1);
+    expect(searches[0].swiss).toBeFalsy();
   });
 
   it('drops leads it must never fetch', async () => {

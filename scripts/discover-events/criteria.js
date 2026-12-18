@@ -7,7 +7,8 @@
 export const TOPICS = {
   humanitarian: 'Humanitarian aid and international cooperation',
   global_health: 'Global and public health',
-  ai_digital: 'AI, robotics and digital technology',
+  ai: 'Artificial intelligence',
+  digital: 'Robotics and digital technology',
   governance: 'Diplomacy, peace and global governance',
   frontier_science: 'Frontier science and its impact on society',
   societal: 'Public policy and major societal challenges',
@@ -20,10 +21,13 @@ export const TOPIC_KEYS = Object.keys(TOPICS);
  * Topics whose events qualify anywhere in the world. Events on the other topics
  * qualify in Switzerland, in Africa, or wherever held when their name is about Africa.
  */
-export const WORLDWIDE_TOPICS = new Set(['global_health']);
+export const WORLDWIDE_TOPICS = new Set(['global_health', 'ai']);
 
 const inSwitzerland = (key) => ({
   label: TOPICS[key], ask: `events in Switzerland on this topic: ${TOPICS[key]}`, swiss: true,
+});
+const worldwide = (key) => ({
+  label: TOPICS[key], ask: `events anywhere in the world, Switzerland included, on this topic: ${TOPICS[key]}`,
 });
 
 /**
@@ -32,12 +36,10 @@ const inSwitzerland = (key) => ({
  */
 export const SEARCHES = [
   inSwitzerland('humanitarian'),
-  {
-    label: TOPICS.global_health,
-    ask: `events anywhere in the world, Switzerland included, on this topic: ${TOPICS.global_health}`,
-  },
+  worldwide('global_health'),
   { label: 'Events in or about Africa', ask: 'events held in Africa, or about Africa wherever held, on any of the topics above' },
-  inSwitzerland('ai_digital'),
+  worldwide('ai'),
+  inSwitzerland('digital'),
   inSwitzerland('governance'),
   inSwitzerland('frontier_science'),
   inSwitzerland('societal'),
@@ -67,15 +69,21 @@ Basel, Bern, Davos and elsewhere) where leaders from government, international o
 and civil society meet. An event qualifies when it is held in Switzerland and touches at least one of these
 topics:
 ${Object.values(TOPICS).map((t) => `- ${t}`).join('\n')}
-Two exceptions qualify outside Switzerland. Global and public health events qualify anywhere in the world
+Three exceptions qualify outside Switzerland. Global and public health events qualify anywhere in the world
 when they are major continental or global gatherings, such as those convened by WHO, Africa CDC, the African
 Union, global health agencies, foundations or networks, above all on health in low- and middle-income
 countries: the International Conference on Public Health in Africa (CPHIA), BMJ Future Health Europe, the
 World Health Summit and its Regional Meetings, the WomenLift Health Global Summit and the Global Ministerial
-Summit on Patient Safety are typical. And events on any of the topics above qualify when held in Africa, or
-when they are about Africa wherever held, such as the Global AI Summit on Africa, the Africa HealthTech Summit
-and the African Population Cohorts Consortium (APCC) Annual Conference. Outside Switzerland, skip local
-meetings, congresses of one medical specialty and the Global Health Security Conference.
+Summit on Patient Safety are typical. Major AI events qualify anywhere in the world when AI is their main
+subject and they bring together leaders from government, international organizations, companies, research and
+civil society on how AI is built, governed and used: the Sovereign AI Summit hosted by Mistral in Paris,
+MozFest and the global AI summits hosted by governments are typical. Outside Switzerland and Africa, an AI
+event is a strong fit only when its page shows it is major: hosted by a government, a UN agency or a leading
+AI company, lab or foundation, or drawing a thousand people or more. Otherwise it is a possible fit. And
+events on any of the topics above qualify when held in Africa, or when they are about Africa wherever held, such as the Global AI Summit on
+Africa, the Africa HealthTech Summit and the African Population Cohorts Consortium (APCC) Annual Conference.
+Outside Switzerland, skip local meetings, congresses of one medical specialty, the Global Health Security
+Conference, AI expos and product shows, and academic AI research conferences, which the calendar already follows.
 Closest fits are events on international cooperation, humanitarian aid, global health or the governance of AI,
 often convened by the Swiss government, International Geneva, UN agencies or major NGOs: the IC Forum, the
 Geneva AI Summit, the Humanitarian Networks and Partnerships Week, GESDA's Anticipation Summit and Geneva

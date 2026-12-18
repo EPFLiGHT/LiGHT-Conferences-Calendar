@@ -1,7 +1,7 @@
 /**
  * Entry point for `pnpm discover:events`, run monthly by discover-events.yml.
- * Looks for upcoming high-level events in Switzerland, global health events
- * anywhere and events in or about Africa (criteria.js) that the calendar lacks,
+ * Looks for upcoming high-level events in Switzerland, global health and AI
+ * events anywhere and events in or about Africa (criteria.js) that the calendar lacks,
  * and drafts them for a human to keep or delete in the PR. It reads every page
  * in sources.json, then runs the capped web searches in SEARCHES and reads the
  * leads each returns. Every page gets one extraction call and the checks in
