@@ -66,5 +66,17 @@
   "Public Health Schweiz": {
     "url": "https://public-health.ch/de/top-events",
     "note": "Swiss Society for Public Health; its own and its partners' events, German page"
+  },
+  "World Health Summit": {
+    "url": "https://www.worldhealthsummit.org/events/regional-meetings",
+    "note": "Its Regional Meetings, in a new city each year; the sync follows the Berlin summit"
+  },
+  "ITU": {
+    "url": "https://www.itu.int/en/events/Pages/default.aspx",
+    "note": "Geneva; WSIS Forum and AI for Good, plus council and treaty sessions, which the criteria skip"
+  },
+  "WomenLift Health": {
+    "url": "https://www.womenlifthealth.org/events",
+    "note": "Its Global Summit, plus leadership programmes, which the criteria skip"
   }
 }

@@ -120,5 +120,40 @@
     "url": "https://www.genevapeaceforum.ch/en/home",
     "attendance": true,
     "note": "Its call for applications opens each spring"
+  },
+  "Geneva Science Diplomacy Week": {
+    "url": "https://www.gesda.global/geneva-science-diplomacy-week",
+    "attendance": true
+  },
+  "HNPW": {
+    "url": "https://www.unocha.org/events/humanitarian-networks-and-partnerships-week-2027",
+    "attendance": true
+  },
+  "WHS Regional Meeting": {
+    "url": "https://whshongkong2027.com/en",
+    "attendance": true
+  },
+  "Global Ministerial Summit on Patient Safety": {
+    "url": "https://www.gmsps2027.gov.sg/",
+    "attendance": true
+  },
+  "WHS": {
+    "url": "https://www.worldhealthsummit.org/events/annual-whs",
+    "attendance": true
+  },
+  "APCC Annual Conference": {
+    "url": "https://apcc.africa/conference"
+  },
+  "Africa HealthTech Summit": {
+    "url": "https://healthtechsummit.africa/",
+    "attendance": true
+  },
+  "WomenLift Health Global Summit": {
+    "url": "https://www.womenlifthealth.org/event/womenlift-health-global-summit-2027",
+    "attendance": true
+  },
+  "WSIS Forum": {
+    "url": "https://www.itu.int/net4/wsis/forum/2026/Home/Consultations",
+    "attendance": true
   }
 }

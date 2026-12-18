@@ -2052,3 +2052,33 @@
   sub: Global Health
   type: conference
   note: Africa CDC's flagship conference; pre-events on Nov 22.
+
+- title: WHS
+  year: 2027
+  id: whs27
+  deadline_status: attendance
+  full_name: World Health Summit
+  link: https://www.worldhealthsummit.org/events/annual-whs
+  timezone: Europe/Berlin
+  place: Berlin, Germany
+  date: Oct 10-12, 2027
+  start: '2027-10-10'
+  end: '2027-10-12'
+  sub: Global Health
+  type: conference
+
+- title: APCC Annual Conference
+  year: 2027
+  id: apccannualconference27
+  full_name: Annual Conference of the African Population Cohorts Consortium
+  link: https://apcc.africa/conference
+  deadlines:
+    - type: abstract
+      due: 2026-08-09 23:59
+  timezone: Africa/Nairobi
+  place: Mombasa, Kenya
+  date: Feb 15-18, 2027
+  start: '2027-02-15'
+  end: '2027-02-18'
+  sub: Global Health
+  type: conference
