@@ -1,4 +1,5 @@
-import type { JSX } from 'react';
+import type { JSX, MouseEvent } from 'react';
+import NextLink from 'next/link';
 import { Box, Flex, Heading, Text, VStack } from '@chakra-ui/react';
 import AnimatedCard from './AnimatedCard';
 import DeadlineCard from './DeadlineCard';
@@ -7,10 +8,17 @@ import SubjectBadge from './SubjectBadge';
 import TypeBadge from './TypeBadge';
 import NoteBadge from './NoteBadge';
 import ConferenceDetails from './ConferenceDetails';
+import { eventPath } from '@/constants/routes';
 import { getCardDeadlines, getNoDeadlineLabel } from '@/utils/parser';
 import type { Conference } from '@/types/conference';
 
 export const CARD_MAX_DEADLINES = 3;
+
+/** A plain click bubbles to the card and opens the modal; a modified one opens the event's page in a new tab. */
+function handleTitleClick(e: MouseEvent) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) e.stopPropagation();
+  else e.preventDefault();
+}
 
 interface ConferenceCardProps {
   conference: Conference;
@@ -36,10 +44,12 @@ export default function ConferenceCard({ conference, onClick, index }: Conferenc
             letterSpacing="-0.01em"
             color="brand.500"
           >
-            {conference.title}{' '}
-            <Text as="span" color="brand.400" fontWeight="500" className="tabular">
-              {conference.year}
-            </Text>
+            <NextLink href={eventPath(conference.id)} prefetch={false} onClick={handleTitleClick}>
+              {conference.title}{' '}
+              <Text as="span" color="brand.400" fontWeight="500" className="tabular">
+                {conference.year}
+              </Text>
+            </NextLink>
           </Heading>
           <Flex gap="2" align="center" wrap="wrap" justify="flex-end">
             <TypeBadge type={conference.type} />

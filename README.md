@@ -24,6 +24,7 @@ Built by [Omar Ziyad Azgaoui](https://github.com/AZOGOAT) at [LiGHT Lab](https:/
 
 - **Deadline index.** Every tracked venue with a live countdown, in your own timezone. Search by name or keyword, filter by year, type and subject.
 - **Calendar.** Month, week and list views covering conference dates and submission deadlines alike.
+- **Event pages.** Every event has its own page to share, at `/events/<id>`.
 - **ICS export.** Export a single venue or the whole calendar into Google Calendar, Apple Calendar or Outlook.
 - **Speakers page.** Lab members and the talks they are giving.
 - **Slack bot.** Slash commands, a Home tab, and opt-in DM reminders 30, 7 and 3 days before each deadline.
@@ -31,6 +32,9 @@ Built by [Omar Ziyad Azgaoui](https://github.com/AZOGOAT) at [LiGHT Lab](https:/
 <div align="center">
   <img src="docs/images/site-calendar.png" alt="Calendar view" width="100%">
 </div>
+
+If it saves you a deadline, [star the repo](https://github.com/EPFLiGHT/Conferences-Calendar) so others in the
+field can find it. Missing an event? [Suggest it](https://github.com/EPFLiGHT/Conferences-Calendar/issues/new?template=add-conference.md).
 
 ## Slack bot
 

@@ -1,9 +1,11 @@
+import type { Metadata } from 'next';
+import { ROUTES, SITE_URL } from '@/constants/routes';
+import { pageMetadata } from '@/utils/siteMetadata';
 import { Providers } from './providers';
 
-export const metadata = {
-  title: 'LiGHT Events Radar',
-  description:
-    'Discover conferences and events relevant to global health and humanitarian response. Track opportunities, key dates and submission deadlines to identify where LiGHT can contribute, present and engage.',
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  ...pageMetadata(ROUTES.home),
   icons: { icon: '/icons/favicon.svg' },
 };
 

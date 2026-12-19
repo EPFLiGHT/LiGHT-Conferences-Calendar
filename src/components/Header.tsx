@@ -6,6 +6,7 @@ import NextLink from 'next/link';
 import { Box, Container, Flex, HStack, Link, Text, Image } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { Home, Calendar, Users } from 'lucide-react';
+import { GitHubIcon } from './BrandIcons';
 import { EXTERNAL_URLS } from '@/constants/routes';
 
 const LAB_NAME_LINES = [
@@ -149,7 +150,7 @@ export default function Header(): JSX.Element {
           </Flex>
 
           {/* Navigation */}
-          <HStack gap={{ base: '1', lg: '3' }} flexShrink="0">
+          <HStack gap={{ base: '1', lg: '0' }} flexShrink="0">
             {NAV_LINKS.map(({ href, label, Icon }) => {
               const isActive = pathname === href;
               return (
@@ -192,6 +193,20 @@ export default function Header(): JSX.Element {
                 </Link>
               );
             })}
+            <Link
+              href={EXTERNAL_URLS.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Star LiGHT Events Radar on GitHub"
+              title="Star on GitHub"
+              display={{ base: 'none', md: 'inline-flex' }}
+              p="2"
+              mr="-2"
+              color="brand.400"
+              _hover={{ color: 'brand.500' }}
+            >
+              <GitHubIcon size={18} strokeWidth={1.5} />
+            </Link>
           </HStack>
         </Flex>
       </Container>

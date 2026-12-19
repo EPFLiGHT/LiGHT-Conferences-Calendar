@@ -6,6 +6,7 @@ import {
   filterDeadlinesByReminders,
   getDaysUntilDeadline,
   sortConferences,
+  isPastEvent,
 } from '@/utils/conferenceQueries';
 import { getNextDeadline } from '@/utils/parser';
 import type { Conference } from '@/types/conference';
@@ -252,5 +253,26 @@ describe('sortConferences', () => {
     const sorted = sortConferences(list, 'deadline');
     expect(sorted).not.toBe(list);
     expect(ids(list)).toEqual(['b', 'a']);
+  });
+});
+
+describe('isPastEvent', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime('2026-06-15T12:00:00Z');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('counts an event as over only after its last day', () => {
+    expect(isPastEvent({ ...conf('a', '2026-06-10'), end: '2026-06-15' })).toBe(false);
+    expect(isPastEvent({ ...conf('b', '2026-06-10'), end: '2026-06-13' })).toBe(true);
+    expect(isPastEvent(conf('c', '2026-06-13'))).toBe(true);
+  });
+
+  it('keeps an undated event until its year ends', () => {
+    expect(isPastEvent(conf('d'))).toBe(false);
+    expect(isPastEvent({ ...conf('e'), year: 2025 })).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import type { JSX } from 'react';
 import { Box, Container, Flex, Grid, Heading, Text, Link, Image } from '@chakra-ui/react';
-import { MapPin, Mail, ArrowUpRight } from 'lucide-react';
+import { MapPin, Mail, ArrowUpRight, Star } from 'lucide-react';
 import AccentCard from './AccentCard';
 import BackToTopButton from './BackToTopButton';
 import { GitHubIcon, LinkedInIcon, SlackIcon } from './BrandIcons';
@@ -256,8 +256,24 @@ export default function Footer(): JSX.Element {
                   alignSelf="flex-start"
                   {...inlineLinkStyle}
                 >
+                  <Star size={14} strokeWidth={1.75} />
+                  Star on GitHub
+                  <ArrowUpRight size={12} strokeWidth={2} />
+                </Link>
+
+                <Link
+                  href={EXTERNAL_URLS.addEvent}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  fontSize="sm"
+                  display="inline-flex"
+                  alignItems="center"
+                  gap="2"
+                  alignSelf="flex-start"
+                  {...inlineLinkStyle}
+                >
                   <GitHubIcon size={14} strokeWidth={1.75} />
-                  Contribute on GitHub
+                  Suggest an event
                   <ArrowUpRight size={12} strokeWidth={2} />
                 </Link>
 

@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
+    "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@fullcalendar/react": "^7.1.5",
     "@slack/web-api": "^8.5.0",

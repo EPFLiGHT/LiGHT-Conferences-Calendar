@@ -145,6 +145,11 @@ function eventEndMs(c: Conference): number {
   return DateTime.fromObject({ year: c.year }).endOf('year').toMillis();
 }
 
+/** True once the event's last day is over. */
+export function isPastEvent(c: Conference): boolean {
+  return eventEndMs(c) < DateTime.now().toMillis();
+}
+
 /**
  * Sorted copy. `deadline`: upcoming deadlines (nearest first), deadline-free events not yet over,
  * expired deadlines (latest first), past events (latest first). `start`: latest start first, undated last.

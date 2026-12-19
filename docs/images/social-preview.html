@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Source of public/social-preview.png. Re-render from the repo root:
+     google-chrome --headless --hide-scrollbars --window-size=1280,640 --virtual-time-budget=8000 \
+       --screenshot=public/social-preview.png docs/images/social-preview.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Playfair+Display:wght@600&display=block">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1280px; height: 640px; overflow: hidden; position: relative; background: #0c43a0; color: #fff; font-family: Manrope, sans-serif; }
+  svg { position: absolute; inset: 0; }
+  main { position: absolute; inset: 72px auto 68px 80px; width: 720px; display: flex; flex-direction: column; }
+  img { height: 70px; align-self: flex-start; filter: brightness(0) invert(1); }
+  h1 { margin-top: 74px; font: 600 112px/1 'Playfair Display', serif; letter-spacing: -0.025em; white-space: nowrap; }
+  p { margin-top: 30px; font-size: 33px; font-weight: 500; line-height: 1.36; }
+  footer { margin-top: auto; font-size: 25px; font-weight: 700; color: #b4ccec; }
+</style>
+</head>
+<body>
+<svg width="1280" height="640" viewBox="0 0 1280 640" fill="none">
+  <path d="M1010 340 L1010 -400 L1750 -90 Z" fill="#68afe7"/>
+  <g stroke="#68afe7" stroke-width="2">
+    <circle cx="1010" cy="340" r="80" opacity=".75"/>
+    <circle cx="1010" cy="340" r="160" opacity=".6"/>
+    <circle cx="1010" cy="340" r="240" opacity=".45"/>
+  </g>
+  <g stroke="#fff" stroke-width="2" opacity=".55">
+    <path d="M1010 260 A80 80 0 0 1 1079.2 299.8"/>
+    <path d="M1010 180 A160 160 0 0 1 1148.3 259.6"/>
+    <path d="M1010 100 A240 240 0 0 1 1217.5 219.4"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="1010" cy="340" r="10"/>
+    <circle cx="1080" cy="196" r="13"/>
+    <circle cx="1112" cy="123" r="9"/>
+    <circle cx="866" cy="270" r="9"/>
+    <circle cx="955" cy="398" r="8"/>
+    <circle cx="1143" cy="428" r="10"/>
+    <circle cx="928" cy="565" r="9"/>
+    <circle cx="1247" cy="308" r="8"/>
+  </g>
+  <circle cx="1080" cy="196" r="26" stroke="#fff" stroke-width="3"/>
+</svg>
+<main>
+  <img src="../../public/light-logo.png" alt="">
+  <h1>Events Radar</h1>
+  <p>Conferences, summits and deadlines<br>in global health, humanitarian<br>response and AI</p>
+  <footer>conferences.light-laboratory.org</footer>
+</main>
+</body>
+</html>
