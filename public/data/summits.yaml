@@ -8,6 +8,9 @@
       due: 2026-06-30 23:59
     - type: early_registration
       due: 2026-12-20 23:59
+    - type: grant
+      label: Emerging Leaders scholarship
+      due: 2027-01-24 23:59
   timezone: America/Chicago
   place: Chicago, Illinois, USA
   date: April 5-8, 2027
@@ -15,7 +18,6 @@
   end: '2027-04-08'
   sub: Health AI
   type: summit
-  note: Call for posters closes Oct 11, 2026, 5 PM EST.
 
 - title: HLTH
   year: 2026
@@ -28,6 +30,20 @@
   date: November 15-18, 2026
   start: '2026-11-15'
   end: '2026-11-18'
+  sub: Health AI
+  type: summit
+
+- title: HLTH
+  year: 2027
+  id: hlth27
+  deadline_status: attendance
+  full_name: HLTH USA
+  link: https://hlth.com/events/usa/
+  timezone: America/Los_Angeles
+  place: Las Vegas, Nevada, USA
+  date: October 17-20, 2027
+  start: '2027-10-17'
+  end: '2027-10-20'
   sub: Health AI
   type: summit
 
@@ -72,7 +88,6 @@
   end: '2027-05-30'
   sub: Global Health
   type: summit
-  note: Closes no later than May 30, 2027.
 
 - title: AI4Good
   year: 2026
@@ -201,8 +216,8 @@
   year: 2027
   id: wmacouncilrio27
   deadline_status: attendance
-  full_name: 235th WMA Council Session, Rio de Janeiro 2027
-  link: https://www.wma.net/events-post/235th-wma-council-session/
+  full_name: 236th WMA Council Session, Rio de Janeiro 2027
+  link: https://www.wma.net/events-post/236th-wma-council-session/
   timezone: UTC
   place: Rio de Janeiro, Brazil
   date: April 15-17, 2027
@@ -277,6 +292,8 @@
     - type: proposal
       label: Symposium and workshop proposals
       due: 2026-09-02 17:00
+    - type: late_breaking
+      due: 2027-01-15 17:00
     - type: registration
       due: 2027-02-28 23:59
   timezone: Europe/Brussels
@@ -330,6 +347,21 @@
   type: summit
   note: High-level week of the 81st session; session opens September 8, 2026.
 
+- title: UNGA
+  year: 2027
+  id: unga27
+  deadline_status: attendance
+  full_name: United Nations General Assembly
+  link: https://sdg.iisd.org/events/82nd-session-of-the-un-general-assembly-unga-82/
+  timezone: America/New_York
+  place: New York, USA
+  date: September 7-21, 2027
+  start: '2027-09-07'
+  end: '2027-09-21'
+  sub: Global Health
+  type: summit
+  note: Expected dates; the General Debate of the 82nd session opens September 21, 2027.
+
 - title: THS
   year: 2026
   id: ths26
@@ -371,6 +403,8 @@
   deadlines:
     - type: paper
       due: 2026-09-29 23:59
+    - type: early_registration
+      due: 2027-01-14 23:59
   timezone: Europe/Zurich
   place: Lausanne, Switzerland
   date: Mar 9-11, 2027
@@ -379,7 +413,7 @@
   paperslink: https://www.appliedmldays.org/collaborate/call-for-posters
   sub: ML
   type: summit
-  note: Poster deadline; track proposals close Dec 1, 2026.
+  note: Calls for posters, tracks and workshops are closed.
 
 - title: Africa Health ExCon
   year: 2026
@@ -392,6 +426,20 @@
   date: June 15-18, 2026
   start: '2026-06-15'
   end: '2026-06-18'
+  sub: Global Health
+  type: summit
+
+- title: Africa Health ExCon
+  year: 2027
+  id: ahexcon27
+  deadline_status: attendance
+  full_name: Africa Health ExCon
+  link: https://www.africahealthexcon.com/
+  timezone: Africa/Cairo
+  place: Cairo, Egypt
+  date: June 21-24, 2027
+  start: '2027-06-21'
+  end: '2027-06-24'
   sub: Global Health
   type: summit
 
@@ -500,6 +548,20 @@
   sub: Global Health
   type: summit
 
+- title: WHX Johannesburg
+  year: 2027
+  id: whxjohannesburg27
+  deadline_status: attendance
+  full_name: World Health Expo Johannesburg (formerly Africa Health)
+  link: https://www.worldhealthexpo.com/events/healthcare/johannesburg/
+  timezone: Africa/Johannesburg
+  place: Johannesburg, South Africa
+  date: October 6-8, 2027
+  start: '2027-10-06'
+  end: '2027-10-08'
+  sub: Global Health
+  type: summit
+
 - title: AI Expo Africa
   year: 2026
   id: aiexpoafrica26
@@ -511,6 +573,20 @@
   date: October 28-29, 2026
   start: '2026-10-28'
   end: '2026-10-29'
+  sub: AI
+  type: summit
+
+- title: AI Expo Africa
+  year: 2027
+  id: aiexpoafrica27
+  deadline_status: attendance
+  full_name: AI Expo Africa (10th Edition)
+  link: https://aiexpoafrica.com/
+  timezone: Africa/Johannesburg
+  place: Johannesburg, South Africa
+  date: October 27-28, 2027
+  start: '2027-10-27'
+  end: '2027-10-28'
   sub: AI
   type: summit
 
@@ -528,17 +604,31 @@
   sub: AI
   type: summit
 
+- title: AI Summit Cape Town
+  year: 2027
+  id: aisummitcapetown27
+  deadline_status: attendance
+  full_name: The AI Summit Cape Town @ Africa Tech Festival
+  link: https://africatechfestival.com/ai-summit/
+  timezone: Africa/Johannesburg
+  place: Cape Town, South Africa
+  date: November 16-18, 2027
+  start: '2027-11-16'
+  end: '2027-11-18'
+  sub: AI
+  type: summit
+
 - title: Futurize
   year: 2026
   id: futurize26
   deadline_status: attendance
   full_name: Futurize HealthTech Summit & Demo Day
-  link: https://www.menterprise.africa/futurize-summit
+  link: https://www.futurize.studio/summit
   timezone: Africa/Nairobi
   place: Nairobi, Kenya
-  date: December 2026 (TBC)
-  start: '2026-12-01'
-  end: '2026-12-01'
+  date: December 4, 2026
+  start: '2026-12-04'
+  end: '2026-12-04'
   sub: Global Health
   type: summit
 
@@ -586,19 +676,36 @@
   end: '2026-08-28'
   sub: Global Health
   type: summit
-  note: Ministerial dialogue preceded the session on August 24; RC77 host and dates not yet announced.
+  note: Ministerial dialogue preceded the session on August 24.
+
+- title: WHO Regional Committee for Africa
+  year: 2027
+  id: whoafrorc27
+  deadline_status: attendance
+  full_name: Seventy-seventh session of the WHO Regional Committee for Africa (RC77)
+  link: https://www.afro.who.int/about-us/governance/sessions
+  timezone: Africa/Conakry
+  place: Conakry, Guinea
+  date: August 23-27, 2027
+  start: '2027-08-23'
+  end: '2027-08-27'
+  sub: Global Health
+  type: summit
 
 - title: DIHAD
   year: 2027
   id: dihad27
-  deadline_status: attendance
   full_name: Dubai International Humanitarian Aid & Development Conference & Exhibition
   link: https://dihad.org/event/
+  deadlines:
+    - type: abstract
+      due: 2027-01-15 23:59
   timezone: Asia/Dubai
   place: Dubai, United Arab Emirates
   date: May 4-6, 2027
   start: '2027-05-04'
   end: '2027-05-06'
+  paperslink: https://abstracts.index.ae/dihad-2027
   sub: Global Health
   type: summit
   note: Dates per dihad.org/event; the site homepage still lists the past August 2026 edition.
@@ -646,6 +753,21 @@
   type: summit
   note: Free to attend; co-located with Development2030.
 
+- title: AidEx Geneva
+  year: 2027
+  id: aidexgeneva27
+  deadline_status: attendance
+  full_name: AidEx Geneva
+  link: https://www.aid-expo.com/
+  timezone: Europe/Zurich
+  place: Geneva, Switzerland
+  date: October 20-21, 2027
+  start: '2027-10-20'
+  end: '2027-10-21'
+  sub: Global Health
+  type: summit
+  note: Co-located with Development2030.
+
 - title: AidEx Nairobi
   year: 2027
   id: aidexnairobi27
@@ -654,9 +776,9 @@
   link: https://www.aidexafrica.com/
   timezone: Africa/Nairobi
   place: Nairobi, Kenya
-  date: June 2-3, 2027
-  start: '2027-06-02'
-  end: '2027-06-03'
+  date: June 9-10, 2027
+  start: '2027-06-09'
+  end: '2027-06-10'
   sub: Global Health
   type: summit
 

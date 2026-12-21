@@ -28,6 +28,23 @@
   sub: ML
   type: workshop
 
+- title: SAFE-ML
+  year: 2027
+  id: safeml27
+  full_name: "3rd International Workshop on Secure, Accountable, and Verifiable Machine Learning"
+  link: "https://conf.researchr.org/home/icst-2027/safe-ml-2027"
+  deadlines:
+    - type: paper
+      due: "2027-02-04 23:59"
+  timezone: "UTC-12"
+  place: "San Sebastian, Spain"
+  date: "May 17-21, 2027"
+  start: "2027-05-17"
+  end: "2027-05-21"
+  sub: ML
+  type: workshop
+  note: "Dates of the host conference, ICST 2027; workshop day to be announced."
+
 - title: LAST-X
   year: 2026
   id: lastx26
@@ -42,6 +59,22 @@
   start: "2026-02-27"
   end: "2026-02-27"
   paperslink: https://lastx2026.hotcrp.com/
+  sub: SEC
+  type: workshop
+
+- title: LAST-X
+  year: 2027
+  id: lastx27
+  full_name: "Workshop on LLM Assisted Security and Trust Exploration"
+  link: "https://www.ndss-symposium.org/ndss2027/co-located-events/last-x/"
+  deadlines:
+    - type: paper
+      due: "2026-12-15 23:59"
+  timezone: "UTC-12"
+  place: "Seoul, South Korea"
+  date: "March 26, 2027"
+  start: "2027-03-26"
+  end: "2027-03-26"
   sub: SEC
   type: workshop
 
@@ -135,6 +168,20 @@
   date: "January 24-29, 2026"
   start: "2026-01-24"
   end: "2026-01-29"
+  sub: ML
+  type: workshop
+
+- title: MenaML
+  year: 2027
+  id: menaml27
+  deadline_status: tba
+  full_name: "The Middle East and North Africa Machine Learning (MenaML) School"
+  link: "https://www.mena.ml/"
+  timezone: "Europe/Istanbul"
+  place: "Istanbul, Turkey"
+  date: "June 29 - July 4, 2027"
+  start: "2027-06-29"
+  end: "2027-07-04"
   sub: ML
   type: workshop
 
