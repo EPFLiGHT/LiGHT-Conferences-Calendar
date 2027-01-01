@@ -1989,6 +1989,23 @@
   type: conference
   note: Late-breaker abstracts closed July 22, 2026.
 
+- title: Union World Conference
+  year: 2027
+  id: unionconf27
+  full_name: Union World Conference on Lung Health
+  link: https://theunion.org/
+  deadlines:
+    - type: abstract
+      due: 2027-04-13 23:59
+    - type: proposal
+      due: 2027-04-13 23:59
+    - type: late_breaking
+      due: 2027-07-22 23:59
+  timezone: UTC-12
+  place: Bali, Indonesia
+  sub: Global Health
+  type: conference
+
 - title: Union NAR
   year: 2027
   id: unionnar27
