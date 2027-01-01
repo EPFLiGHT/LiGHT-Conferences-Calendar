@@ -1552,6 +1552,16 @@
   sub: ML
   type: conference
 
+- title: UAI
+  year: 2027
+  id: uai27
+  full_name: Forty-Third Annual Conference on Uncertainty in Artificial Intelligence
+  link: https://www.auai.org/uai2027/
+  timezone: UTC-12
+  place: Toronto, Canada
+  sub: ML
+  type: conference
+
 - title: KDD
   year: 2026
   id: kdd26
