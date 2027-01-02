@@ -25,7 +25,7 @@ export default function Search({ value, onChange }: SearchProps): JSX.Element {
         </Text>
         <Input
           type="search"
-          placeholder="conference name, organization, keyword..."
+          placeholder="event name, keyword, city, country..."
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
@@ -34,7 +34,7 @@ export default function Search({ value, onChange }: SearchProps): JSX.Element {
               onChange('');
             }
           }}
-          aria-label="Search conferences"
+          aria-label="Search events by name, city or country"
           variant="outline"
           border="none"
           outline="none"

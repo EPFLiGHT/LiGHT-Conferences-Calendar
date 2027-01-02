@@ -22,7 +22,7 @@ Built by [Omar Ziyad Azgaoui](https://github.com/AZOGOAT) at [LiGHT Lab](https:/
 
 ## What it does
 
-- **Deadline index.** Every tracked venue with a live countdown, in your own timezone. Search by name or keyword, filter by year, type and subject.
+- **Deadline index.** Every tracked venue with a live countdown, in your own timezone. Search by name, keyword, city or country, filter by year, type and subject.
 - **Calendar.** Month, week and list views covering conference dates and submission deadlines alike.
 - **Event pages.** Every event has its own page to share, at `/events/<id>`.
 - **ICS export.** Export a single venue or the whole calendar into Google Calendar, Apple Calendar or Outlook.

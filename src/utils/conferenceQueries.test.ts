@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DateTime, Settings } from 'luxon';
 import {
+  searchConferences,
   getUpcomingEvents,
   getEventStartsWithin,
   getDeadlinesWithin,
@@ -22,6 +23,51 @@ function conf(id: string, start?: string): Conference {
     ...(start ? { start } : {}),
   } as Conference;
 }
+
+describe('searchConferences', () => {
+  const at = (id: string, place?: string, full_name = id) => ({ ...conf(id), place, full_name });
+  const events = [
+    at('GDHD', 'Geneva, Switzerland', 'Geneva Digital Health Day'),
+    at('WHA', 'Geneva, Switzerland', 'World Health Assembly'),
+    at('WHX', 'Nairobi, Kenya'),
+    at('CVPR', 'Denver, Colorado, United States'),
+    at('PSB', 'Big Island, Hawaii, USA'),
+    at('ICLR', 'Montréal, Canada'),
+    at('TBA'),
+  ];
+  const found = (query: string) => searchConferences(events, query).map((c) => c.id);
+
+  it('matches title, year and full name, ignoring case and spaces', () => {
+    expect(found('cvpr 2026')).toEqual(['CVPR']);
+    expect(found('digitalhealth')).toEqual(['GDHD']);
+    expect(found('')).toHaveLength(events.length);
+  });
+
+  it('matches the city and the country', () => {
+    expect(found('geneva')).toEqual(['GDHD', 'WHA']);
+    expect(found('Geneva, Switzerland')).toEqual(['GDHD', 'WHA']);
+    expect(found('kenya')).toEqual(['WHX']);
+    expect(found('big island')).toEqual(['PSB']);
+  });
+
+  it('matches a place from the start of a word only, so "ai" does not find Nairobi', () => {
+    expect(found('nair')).toEqual(['WHX']);
+    expect(found('ai')).toEqual([]);
+    expect(found('robi')).toEqual([]);
+  });
+
+  it('finds a country by either of its names', () => {
+    for (const query of ['USA', 'US', 'united states']) expect(found(query)).toEqual(['CVPR', 'PSB']);
+  });
+
+  it('ignores accents', () => {
+    expect(found('montreal')).toEqual(['ICLR']);
+  });
+
+  it('finds nothing in places for a query of symbols', () => {
+    expect(found('?!')).toEqual([]);
+  });
+});
 
 // A conference whose paper deadline is `days` and a half out from now (UTC).
 function confDeadlineInDays(id: string, days: number): Conference {

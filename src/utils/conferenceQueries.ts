@@ -10,23 +10,39 @@ function daysUntilStart(start: DateTime, today: DateTime): number {
   return asDate(start).diff(asDate(today), 'days').days;
 }
 
-/**
- * Search conferences by title, year, or full name
- * Case-insensitive, whitespace-insensitive matching
- */
+/** Lowercase without accents, so "montreal" finds "Montréal". */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Spellings the data mixes; a place ending in one is found by all. */
+const COUNTRY_NAMES = [
+  ['USA', 'United States'],
+  ['UK', 'United Kingdom'],
+  ['UAE', 'United Arab Emirates'],
+  ['Korea', 'South Korea'],
+];
+
+/** Whether the query starts at a word of the place: anywhere else, "ai" would find Nairobi. */
+function matchesPlace(place: string, query: string): boolean {
+  const aliases = COUNTRY_NAMES.filter((names) => names.some((name) => place.endsWith(name))).flat();
+  const words = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const q = words(query).join('');
+  return q !== '' && [place, ...aliases].some((name) =>
+    words(name).some((_, i, all) => all.slice(i).join('').startsWith(q))
+  );
+}
+
+/** Conferences whose title, year, full name or place matches, ignoring case, accents and spaces. */
 export function searchConferences(
   conferences: Conference[],
   query: string
 ): Conference[] {
   if (!query) return conferences;
 
-  const q = query.toLowerCase().replace(/\s+/g, '');
-  return conferences.filter(conf => {
-    const searchableText = `${conf.title}${conf.year}${conf.full_name}`
-      .toLowerCase()
-      .replace(/\s+/g, '');
-    return searchableText.includes(q);
-  });
+  const squash = (text: string) => fold(text).replace(/\s+/g, '');
+  const q = squash(query);
+  return conferences.filter(({ title, year, full_name, place = '' }) =>
+    squash(`${title}${year}${full_name}`).includes(q) || matchesPlace(place, query)
+  );
 }
 
 /** Conferences tagged with any of the given subjects; an empty list keeps all. */
