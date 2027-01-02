@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildDigest, CHANNEL_DIGEST, DM_DIGEST } from './digest';
+import { buildDigest, fitDigest, CHANNEL_DIGEST, DM_DIGEST } from './digest';
 import { conference, deadlineItem, eventItem, typedDeadlineItem as item } from '@/slack-bot/testing/fixtures';
 
 const DATE = new Date('2026-06-19T12:00:00Z');
@@ -69,6 +69,15 @@ describe('buildDigest', () => {
     expect(shown('d')).toBeGreaterThan(0);
     expect(all).toContain(`+ ${12 - shown('d')} more`);
     expect(all).toContain(`+ ${12 - shown('e')} more`);
+  });
+
+  it('reports exactly the items it has a card for', () => {
+    const deadlines = Array.from({ length: 12 }, (_, i) => deadlineItem(`d${i}`, 7));
+    const eventStarts = Array.from({ length: 12 }, (_, i) => eventItem(`e${i}`, 7));
+    const { message, shown } = fitDigest({ ...DM_DIGEST, deadlines, eventStarts, date: DATE });
+    const carded = [...blocksText(message.blocks).matchAll(/"ics_([^"]+)"/g)].map((m) => m[1]);
+    expect(carded.length).toBeLessThan(24);
+    expect(shown.map((i) => i.conference.id)).toEqual(carded);
   });
 
   it('builds a fallback text summary', () => {

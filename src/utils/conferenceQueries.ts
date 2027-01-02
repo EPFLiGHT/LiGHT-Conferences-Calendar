@@ -97,26 +97,20 @@ export function getDaysUntilDeadline(deadline: DeadlineInfo): number {
   return Math.floor(diff.days);
 }
 
-/**
- * Get conferences whose event start date falls exactly on one of the given
- * reminder-day offsets from today (e.g. 30, 7, 3 days out). Used for
- * "event is starting soon" reminders, separate from submission deadlines.
- */
-export function getEventStartsOnDays(conferences: Conference[], reminderDays: number[]): EventStart[] {
+/** Events starting today or within `days` days, soonest first. */
+export function getEventStartsWithin(conferences: Conference[], days: number): EventStart[] {
   return futureEventStarts(conferences)
-    .filter(item => reminderDays.includes(item.daysLeft))
+    .filter(item => item.daysLeft <= days)
     .sort((a, b) => a.daysLeft - b.daysLeft);
 }
 
 /**
- * Deadlines that land exactly on one of the given reminder-day offsets
- * (e.g. 30, 7, 3 days out). Every upcoming deadline counts, so an open abstract
- * deadline does not hide its paper deadline. Shared by the user-DM and channel crons
- * so both fire on the same cadence and never re-post the same item on consecutive days.
+ * Deadlines still open and at most `days` whole days away, soonest first. Every upcoming
+ * deadline counts, so an open abstract deadline does not hide its paper deadline.
  */
-export function filterDeadlinesByReminders(
+export function getDeadlinesWithin(
   conferences: Conference[],
-  reminderDays: number[]
+  days: number
 ): Array<{ conference: Conference; deadline: DeadlineInfo; daysLeft: number }> {
   const now = DateTime.now();
   return conferences
@@ -125,7 +119,7 @@ export function filterDeadlinesByReminders(
         .filter(deadline => deadline.localDatetime > now)
         .map(deadline => ({ conference, deadline, daysLeft: getDaysUntilDeadline(deadline) }))
     )
-    .filter(item => reminderDays.includes(item.daysLeft))
+    .filter(item => item.daysLeft <= days)
     .sort((a, b) => a.daysLeft - b.daysLeft);
 }
 

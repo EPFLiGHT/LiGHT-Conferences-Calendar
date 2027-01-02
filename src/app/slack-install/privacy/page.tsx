@@ -36,6 +36,10 @@ const COLLECTED = [
     ],
   },
   {
+    title: 'Reminder History',
+    items: ['Which deadline and event reminders each subscribed user and channel was recently sent, so none is missed or repeated'],
+  },
+  {
     title: 'Workspace Installation',
     items: [
       'The bot OAuth token, used to send messages in your workspace',
@@ -134,7 +138,7 @@ export default function PrivacyPolicyPage() {
           mb="0"
           trailing={
             <Text textStyle="metaLabel" color="brand.400" className="tabular" whiteSpace="nowrap">
-              Updated 5 Oct 2026
+              Updated 2 Jan 2027
             </Text>
           }
         />
@@ -187,6 +191,10 @@ export default function PrivacyPolicyPage() {
             OAuth token, workspace details and channel subscriptions are deleted{' '}
             <Text as="span" fontWeight="600" color="brand.500">immediately</Text>, and direct
             message reminders are switched off for its users.
+          </Text>
+          <Text fontSize="sm" color="gray.700" lineHeight="1.7" mb="4">
+            Reminder history is deleted automatically within 7 days of you unsubscribing, the bot
+            leaving a channel, or your workspace uninstalling it.
           </Text>
           <Text fontSize="sm" color="gray.700" lineHeight="1.7">
             Your notification preferences are retained after you unsubscribe or your workspace

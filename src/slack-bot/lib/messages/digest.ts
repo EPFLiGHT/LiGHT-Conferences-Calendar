@@ -31,14 +31,26 @@ type DigestParams = DigestStyle & {
   maxItems?: number;
 };
 
-/** The digest, with fewer cards per section when the full list would exceed Slack's block limit. */
 export function buildDigest(params: DigestParams): BlockKitMessage {
+  return fitDigest(params).message;
+}
+
+/**
+ * The digest, with fewer cards per section when the full list would exceed Slack's block limit,
+ * and the items it has a card for.
+ */
+export function fitDigest(params: DigestParams): { message: BlockKitMessage; shown: Array<DeadlineItem | EventStartItem> } {
   let maxItems = params.maxItems ?? NOTIFICATION_CONFIG.MAX_CONFERENCES_PER_MESSAGE;
   let message = renderDigest(params, maxItems);
   while (message.blocks.length > SLACK_MAX_BLOCKS && maxItems > 1) {
     message = renderDigest(params, --maxItems);
   }
-  return message;
+  const cards = groupDeadlineItems(params.deadlines).slice(0, maxItems);
+  const shown = [
+    ...cards.flatMap(({ conference, deadlines }) => deadlines.map((d) => ({ conference, ...d }))),
+    ...params.eventStarts.slice(0, maxItems),
+  ];
+  return { message, shown };
 }
 
 function renderDigest(params: DigestParams, maxItems: number): BlockKitMessage {
@@ -51,7 +63,7 @@ function renderDigest(params: DigestParams, maxItems: number): BlockKitMessage {
     ...(first ? [dateLine, divider] : []),
     ...cardList(items.slice(0, maxItems)),
     ...(items.length > maxItems
-      ? [context(`_+ ${items.length - maxItems} more. Type \`/conf-upcoming\` to see them all_`)]
+      ? [context(`_+ ${items.length - maxItems} more tomorrow. Type \`/conf-upcoming\` for the next ones_`)]
       : []),
   ];
 

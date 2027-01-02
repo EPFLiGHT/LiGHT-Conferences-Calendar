@@ -20,8 +20,9 @@
  *   slackbot:state:<name>:<id>       Short-lived in-flight state with TTL.
  *                                    (OAuth nonces, modal/view state, etc.)
  *
- *   slackbot:reminder:<...>          Dedup markers with TTL just longer than
- *                                    the cron window. Presence = "already sent".
+ *   slackbot:reminder:<...>          Per-target reminder state with TTL: a dedup
+ *                                    marker per day (presence = "already sent")
+ *                                    and a ledger of the reminders covered.
  *
  *   slackbot:idx:<name>[:by-...]     Secondary indexes (Redis sets / sorted
  *                                    sets). Used to enumerate or filter
@@ -43,6 +44,7 @@ export const kvKeys = {
   },
   reminder: {
     sent: (target: string, day: string) => `${KV_ROOT}:reminder:${target}:${day}`,
+    ledger: (target: string) => `${KV_ROOT}:reminder:${target}:ledger`,
   },
   cache: {
     // Bump the version when the cached Conference shape changes.

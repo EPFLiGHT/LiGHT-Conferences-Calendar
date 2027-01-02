@@ -127,9 +127,9 @@ export function urgencyEmoji(daysLeft: number): string {
   return '📅';
 }
 
-/** Days as words; callers handle today and the past. */
+/** Days as words, exact up to two weeks; callers handle today and the past. */
 function formatTimeRemaining(days: number): string {
-  if (days < 7) return plural(days, 'day');
+  if (days < 14 && days !== 7) return plural(days, 'day');
   if (days < 30) return plural(Math.floor(days / 7), 'week');
   return plural(Math.floor(days / 30), 'month');
 }

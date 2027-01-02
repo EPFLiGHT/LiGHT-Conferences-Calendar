@@ -41,7 +41,7 @@ describe('buildHomeView', () => {
         .blocks
     );
     expect(text).toContain('🔴 *<https://petsymposium.org|PETS 2026>*  Full paper · Mar 1 · 3 days left');
-    expect(text).toContain('• *<https://petsymposium.org|CHIL 2026>*  Verona, Italy · Jun 22 · in 1 week');
+    expect(text).toContain('• *<https://petsymposium.org|CHIL 2026>*  Verona, Italy · Jun 22 · in 9 days');
   });
 
   it('keeps buttons out of the lists', () => {

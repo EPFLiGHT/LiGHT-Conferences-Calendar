@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DateTime, Settings } from 'luxon';
 import {
   getUpcomingEvents,
-  getEventStartsOnDays,
-  filterDeadlinesByReminders,
+  getEventStartsWithin,
+  getDeadlinesWithin,
   getDaysUntilDeadline,
   sortConferences,
   isPastEvent,
@@ -92,9 +92,9 @@ describe('event start day counts across timezones', () => {
   const startingOct5 = (timezone: string) =>
     ({ ...conf(timezone, '2026-10-05'), timezone }) as Conference;
 
-  it.each(ZONES)('getEventStartsOnDays matches the 3-day reminder for %s', (zone) => {
-    const [event] = getEventStartsOnDays([startingOct5(zone)], [30, 7, 3]);
-    expect(event?.daysLeft).toBe(3);
+  it.each(ZONES)('getEventStartsWithin counts an event 3 days out for %s', (zone) => {
+    expect(getEventStartsWithin([startingOct5(zone)], 3).map((e) => e.daysLeft)).toEqual([3]);
+    expect(getEventStartsWithin([startingOct5(zone)], 2)).toEqual([]);
   });
 
   it.each(ZONES)('getUpcomingEvents reports 3 days left for %s', (zone) => {
@@ -103,25 +103,18 @@ describe('event start day counts across timezones', () => {
   });
 });
 
-describe('filterDeadlinesByReminders', () => {
-  it('keeps only deadlines that land exactly on a reminder day', () => {
-    const result = filterDeadlinesByReminders(
+describe('getDeadlinesWithin', () => {
+  it('keeps open deadlines up to the given day, soonest first', () => {
+    const result = getDeadlinesWithin(
       [
-        confDeadlineInDays('on7', 7),
-        confDeadlineInDays('off5', 5),
-        confDeadlineInDays('on30', 30),
+        confDeadlineInDays('in31', 31),
+        confDeadlineInDays('in30', 30),
+        confDeadlineInDays('in5', 5),
+        confDeadlineInDays('past', -2),
       ],
-      [30, 7, 3]
+      30
     );
-    expect(result.map((r) => r.conference.id).sort()).toEqual(['on30', 'on7']);
-  });
-
-  it('returns nothing when no deadline matches a reminder day', () => {
-    const result = filterDeadlinesByReminders(
-      [confDeadlineInDays('off', 5)],
-      [30, 7, 3]
-    );
-    expect(result).toEqual([]);
+    expect(result.map((r) => r.conference.id)).toEqual(['in5', 'in30']);
   });
 });
 
@@ -154,21 +147,14 @@ describe('deadline day counts', () => {
     expect(daysLeftAt('2026-10-26T09:00:00Z')).toBe(0);
   });
 
-  it('sends the 3-day reminder with 3 full days left', () => {
-    vi.useFakeTimers({ now: new Date('2026-10-23T09:00:00Z') });
-    expect(filterDeadlinesByReminders([aoeOct25], [30, 7, 3])).toHaveLength(1);
-    vi.setSystemTime(new Date('2026-10-24T09:00:00Z'));
-    expect(filterDeadlinesByReminders([aoeOct25], [30, 7, 3])).toEqual([]);
-  });
-
-  it('reminds of a paper deadline while its abstract deadline is still open', () => {
-    vi.useFakeTimers({ now: new Date('2026-10-19T09:00:00Z') });
+  it('lists a paper deadline while its abstract deadline is still open', () => {
+    vi.useFakeTimers({ now: new Date('2026-10-18T09:00:00Z') });
     const withAbstract = {
       ...aoeOct25,
       deadlines: [{ type: 'paper_abstract', due: '2026-10-18 23:59' }, { type: 'paper', due: '2026-10-25 23:59' }],
     } as Conference;
-    const result = filterDeadlinesByReminders([withAbstract], [30, 7, 3]);
-    expect(result.map((r) => [r.deadline.type, r.daysLeft])).toEqual([['paper', 7]]);
+    const result = getDeadlinesWithin([withAbstract], 30);
+    expect(result.map((r) => [r.deadline.type, r.daysLeft])).toEqual([['paper_abstract', 1], ['paper', 8]]);
   });
 });
 

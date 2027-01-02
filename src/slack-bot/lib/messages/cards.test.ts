@@ -174,6 +174,8 @@ describe('formatDeadlineUrgency', () => {
     expect(formatDeadlineUrgency(0)).toBe('Due today!');
     expect(formatDeadlineUrgency(1)).toBe('1 day left');
     expect(formatDeadlineUrgency(3)).toBe('3 days left');
+    expect(formatDeadlineUrgency(7)).toBe('1 week left');
+    expect(formatDeadlineUrgency(12)).toBe('12 days left');
     expect(formatDeadlineUrgency(14)).toBe('2 weeks left');
     expect(formatDeadlineUrgency(45)).toBe('1 month left');
   });

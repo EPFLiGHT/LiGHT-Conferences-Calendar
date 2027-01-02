@@ -99,7 +99,7 @@ Notes:
 - `CONFERENCES_DATA_URL` is the base URL serving the YAML files. The bot appends `/data/conferences.yaml`, `/data/summits.yaml`, and `/data/workshops.yaml`.
 - `APP_URL` is the deployment serving the API routes: the "Add to Calendar" links and the OAuth redirect URL are built from it. It defaults to `https://conferences-calendar.vercel.app`.
 - `CRON_SECRET` authenticates the cron jobs.
-- `CHANNEL_REMINDER_DAYS` sets which days before a deadline channel reminders fire (defaults to `30,7,3`).
+- `CHANNEL_REMINDER_DAYS` sets how many days before a deadline channel reminders go out (defaults to `30,7,3`).
 
 Then add an Upstash Redis database from the Vercel Marketplace, name it `conferences-slack-bot-kv`, and link it to the project. Credentials are injected automatically.
 
@@ -122,8 +122,10 @@ Subject codes are ML, CV, NLP, DM, HCI, SEC, SE, AI, Global Health, and Health A
 
 Two cron jobs run each morning at 9:00 UTC (configured in `vercel.json`):
 
-- **Personal reminders** (`cron/daily-check`): subscribed users get one DM when a deadline or event start is exactly 30, 7 or 3 days away.
-- **Channel reminders** (`cron/channel-reminders`): any channel the bot is a member of gets a post when a deadline or event start is exactly `CHANNEL_REMINDER_DAYS` days away (default 30 / 7 / 3).
+- **Personal reminders** (`cron/daily-check`): subscribed users get one DM when a deadline or event start is 30, 7 or 3 days away.
+- **Channel reminders** (`cron/channel-reminders`): any channel the bot is a member of gets a post when a deadline or event start is `CHANNEL_REMINDER_DAYS` days away (default 30 / 7 / 3).
+
+A reminder that misses its day goes out on the next run: a deadline added late, a failed run, or cards that did not fit in a full digest. Each user or channel has a ledger of what it was reminded of, so nothing is sent twice, and a new one starts without a backlog. A late addition whose next reminder day is tomorrow waits for it.
 
 Both send at most one message per target per day, even if a job runs twice, and answer with a JSON summary (`deadlines`, `eventStarts`, `targets`, `sent`, `skipped`, `failed`, `errors`). When Slack reports a workspace's token as revoked or its account inactive, that workspace is purged as on uninstall. An archived or unreachable channel is unsubscribed, and a user Slack cannot reach has DM reminders switched off.
 
@@ -134,7 +136,7 @@ Everything lives in Upstash Redis under `slackbot:` (key layout in `src/slack-bo
 - **Users**: Slack user ID, workspace ID, whether DM reminders are on, created/updated timestamps.
 - **Channels**: channel ID and name, workspace ID, who added the bot, when.
 - **Workspaces**: bot token and install metadata from the OAuth flow.
-- **Short-lived**: once-a-day reminder markers and a 5 minute cache of the conference data.
+- **Short-lived**: once-a-day reminder markers, a 7 day ledger of each user's or channel's reminders, and a 5 minute cache of the conference data.
 
 When a workspace uninstalls the app, its token, metadata and channel subscriptions are deleted and its users' DM reminders are switched off. User records are kept; after a reinstall, users turn reminders back on with `/conf-subscribe`.
 
