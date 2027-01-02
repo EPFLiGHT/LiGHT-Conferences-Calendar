@@ -67,7 +67,7 @@ flowchart TB
     PR -->|human review| MAIN[main]
     MAIN --> CI[CI checks]
     CI --> SITE[GitHub Pages]
-    MAIN --> API[Vercel bot]
+    CI --> API[Vercel bot]
 ```
 
 The merge step is deliberately narrow. It writes only what a source states for the factual fields

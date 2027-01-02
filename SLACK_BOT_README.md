@@ -105,6 +105,22 @@ Then add an Upstash Redis database from the Vercel Marketplace, name it `confere
 
 After the first deploy, update the request URLs in the Slack app config to point at your Vercel URL.
 
+Every push to `main` then deploys the bot through the `vercel` job in `.github/workflows/nextjs.yml`, once the checks pass. Vercel's own Git connection is not used. The job stores no token; it needs:
+
+- The repository variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`, as found in `.vercel/project.json` after `npx vercel link`.
+- A Vercel OIDC policy that trusts this repository's `main` branch. Create it once, signed in with `npx vercel login`:
+
+```bash
+npx vercel oidc-policies create --name github-main-deploy \
+  --issuer https://token.actions.githubusercontent.com \
+  --claim aud=https://github.com/EPFLiGHT \
+  --claim repository=EPFLiGHT/LiGHT-Conferences-Calendar \
+  --claim ref=refs/heads/main \
+  --command deploy --project conferences-calendar
+```
+
+`Not authorized` in the "Sign in to Vercel" step means the policy does not match, for example after renaming the repository.
+
 ## Commands
 
 - `/conf-upcoming`: next 5 deadlines and next 5 conference starts
