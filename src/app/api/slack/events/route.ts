@@ -68,10 +68,10 @@ async function handleBotJoinedChannel(event: MemberJoinedChannelEvent, teamId: s
   try {
     await client.chat.postMessage({
       channel,
-      text: "Thanks for adding me! I'll post conference deadline reminders here automatically.",
+      text: "Hi, I'm LiGHT Events Radar. I'll post here when a deadline or an event is getting close.",
       blocks: [
         section(
-          "👋 *Thanks for adding me!*\n\nI'll automatically post conference deadline reminders to this channel. Use `/conf-help` to see all available commands."
+          "👋 *Hi, I'm LiGHT Events Radar*\nI'll post here when a deadline or an event is getting close. Type `/conf-upcoming` to see what's next, or `/conf-help` for everything else."
         ),
       ],
     });

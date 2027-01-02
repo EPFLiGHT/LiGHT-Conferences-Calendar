@@ -15,14 +15,16 @@ const mapSubjects = <T>(pick: (s: SubjectConfig) => T): Record<string, T> =>
 
 export const SUBJECT_LABELS = mapSubjects((s) => s.label);
 export const SUBJECT_COLORS = mapSubjects((s) => s.color);
-export const SUBJECT_EMOJIS = mapSubjects((s) => s.emoji);
 
 /**
- * Resolve free-form user input (any case, padded) to a canonical subject code,
- * or null if it matches none. Codes are mixed-case ("Global Health").
+ * Resolve free-form user input (a code or a label, any case, padded) to a canonical
+ * subject code, or null if it matches none. Codes are mixed-case ("Global Health").
  */
 export function resolveSubjectCode(input: string): string | null {
   const normalized = input.trim().toLowerCase();
   if (!normalized) return null;
-  return Object.keys(SUBJECTS).find(code => code.toLowerCase() === normalized) ?? null;
+  const match = Object.entries(SUBJECTS).find(([code, { label }]) =>
+    [code, label].some((name) => name.toLowerCase() === normalized)
+  );
+  return match?.[0] ?? null;
 }

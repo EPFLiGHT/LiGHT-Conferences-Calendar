@@ -1,7 +1,7 @@
 - title: HIMSS
   year: 2027
   id: himss27
-  full_name: HIMSS Global Health Conference & Exhibition
+  full_name: Healthcare Information and Management Systems Society (HIMSS) Global Health Conference & Exhibition
   link: https://www.himssconference.com/
   deadlines:
     - type: proposal
@@ -381,7 +381,7 @@
 - title: AMLD
   year: 2026
   id: amld26
-  full_name: AMLD Intelligence Summit
+  full_name: Applied Machine Learning Days (AMLD) Intelligence Summit
   link: https://2026.appliedmldays.org/
   deadlines:
     - type: paper
@@ -398,7 +398,7 @@
 - title: AMLD
   year: 2027
   id: amld27
-  full_name: AMLD Intelligence Summit
+  full_name: Applied Machine Learning Days (AMLD) Intelligence Summit
   link: https://www.appliedmldays.org/amld/2027/overview
   deadlines:
     - type: paper
@@ -880,6 +880,7 @@
   year: 2027
   id: caritasforum27
   deadline_status: attendance
+  full_name: Annual social policy conference of Caritas Switzerland
   link: https://www.caritas.ch/de/caritas-forum-2027
   deadlines:
     - type: early_registration

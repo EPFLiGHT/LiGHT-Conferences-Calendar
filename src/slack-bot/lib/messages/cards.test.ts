@@ -11,6 +11,7 @@ import {
   type ConferenceCardItem,
 } from './cards';
 import { URGENCY_EMOJIS } from '../../config/constants';
+import type { Conference } from '@/types/conference';
 import type { DeadlineType } from '@/constants/deadlineTypes';
 import {
   conference,
@@ -20,26 +21,16 @@ import {
   typedDeadlineItem as item,
 } from '@/slack-bot/testing/fixtures';
 
-function buttons(blocks: any[]): any[] {
-  return blocks.find((b) => b.type === 'actions')?.elements ?? [];
-}
+const website = (blocks: any[]) => blocks[0].accessory;
 
 describe('buildConferenceCard: deadline', () => {
-  const item: ConferenceCardItem = {
-    kind: 'deadline',
-    conference: conference(),
-    deadlines: [{
-      deadline: {
-        key: 'deadline',
-        type: 'paper',
-        group: 'submission',
-        label: 'Full paper',
-        shortLabel: 'Paper',
-        datetime: DateTime.fromISO('2026-03-01T23:59:00', { zone: 'UTC-12' }),
-        localDatetime: DateTime.fromISO('2026-03-02T11:59:00', { zone: 'UTC' }),
-      },
-      daysLeft: 1,
-    }],
+  const card = (overrides: Partial<Conference> = {}, daysLeft = 1) => {
+    const conf = conference({ timezone: 'UTC-12', date: 'July 20-25, 2026', ...overrides });
+    return buildConferenceCard({
+      kind: 'deadline',
+      conference: conf,
+      deadlines: [{ deadline: info('paper', '2026-03-01 23:59'), daysLeft }],
+    });
   };
 
   beforeEach(() => {
@@ -50,33 +41,35 @@ describe('buildConferenceCard: deadline', () => {
     vi.unstubAllEnvs();
   });
 
-  it('renders the date in the conference zone, urgency words, and subject emoji+word', () => {
-    const t = sectionText(buildConferenceCard(item));
-    expect(t).toContain('*PETS 2026*');
-    expect(t).toContain('*Mar 1, 2026* (UTC-12)');
-    expect(t).not.toContain('Mar 2');
-    expect(t).not.toContain('23:59');
-    expect(t).toContain('1 day left');
-    expect(t).toContain('Security');
+  it('reads title and time left, full name, deadline, where and when, calendar link', () => {
+    expect(sectionText(card()).split('\n')).toEqual([
+      '🔴 *<https://petsymposium.org|PETS 2026>* · 1 day left',
+      'Privacy Enhancing Technologies Symposium',
+      '📝 Full paper: *Mar 1, 2026* (UTC-12)',
+      '📍 Verona, Italy · July 20-25, 2026 · Security',
+      '📅 <https://conferences-calendar.vercel.app/api/calendar/pets25|Add to calendar>',
+    ]);
   });
 
-  it('shows Website (primary) and an Add to Calendar download link', () => {
-    const [website, calendar] = buttons(buildConferenceCard(item));
-    expect(website).toMatchObject({ style: 'primary', url: 'https://petsymposium.org' });
-    expect(website.text.text).toBe('🌐 Website');
-    expect(calendar.text.text).toBe('📅 Add to Calendar');
-    expect(calendar.url).toBe('https://conferences-calendar.vercel.app/api/calendar/pets25');
-    expect(calendar.action_id).not.toMatch(/^calendar_/);
+  it('skips a full name that only repeats the title', () => {
+    expect(sectionText(card({ full_name: 'PETS' })).split('\n')[1]).toContain('Full paper');
   });
 
-  it('drops the Website button when there is no link', () => {
-    const noLink = { ...item, conference: conference({ link: undefined }) };
-    expect(buttons(buildConferenceCard(noLink)).map((b) => b.text.text)).toEqual(['📅 Add to Calendar']);
+  it('opens the website from a button beside the text', () => {
+    expect(website(card())).toMatchObject({ url: 'https://petsymposium.org', text: { text: '🌐 Website' } });
   });
 
-  it('adds a Papers button when paperslink is present', () => {
-    const withPapers = { ...item, conference: conference({ paperslink: 'https://x/papers' }) };
-    expect(buttons(buildConferenceCard(withPapers)).map((b) => b.text.text)).toContain('📄 Papers');
+  it('has no button and a plain title without a website', () => {
+    const blocks = card({ link: undefined });
+    expect(website(blocks)).toBeUndefined();
+    expect(sectionText(blocks)).toContain('*PETS 2026* · 1 day left');
+  });
+
+  it('marks a passed deadline as expired on its own line, not the event', () => {
+    const [title, , deadline] = sectionText(card({}, -1)).split('\n');
+    expect(title).not.toContain('Expired');
+    expect(title.startsWith('📅')).toBe(true);
+    expect(deadline).toBe('📝 Full paper: *Mar 1, 2026* (UTC-12) · Expired');
   });
 });
 
@@ -91,13 +84,13 @@ describe('deadline cards with several deadlines', () => {
     vi.useRealTimers();
   });
 
-  it('lists each deadline on its own line with its group emoji', () => {
+  it('lists each deadline on its own line with its group emoji and time left', () => {
     const text = sectionText(buildConferenceCard({ kind: 'deadline', conference: ghf, deadlines: [
       { deadline: info('poster', '2026-09-15 23:59'), daysLeft: 3 },
       { deadline: info('early_registration', '2026-10-14 23:59'), daysLeft: 32 },
     ] }));
-    expect(text).toContain('📝 Poster abstract: *Sep 15, 2026* (UTC-12) · ⏰ 3 days left');
-    expect(text).toContain('🎫 Early-bird registration: *Oct 14, 2026* (UTC-12) · ⏰ 1 month left');
+    expect(text).toContain('📝 Poster abstract: *Sep 15, 2026* (UTC-12) · 3 days left');
+    expect(text).toContain('🎫 Early-bird registration: *Oct 14, 2026* (UTC-12) · 1 month left');
     expect(text.startsWith(URGENCY_EMOJIS.critical)).toBe(true);
   });
 
@@ -120,27 +113,26 @@ describe('deadline cards with several deadlines', () => {
 });
 
 describe('buildConferenceCard: event', () => {
-  it('renders place, date-only start, countdown, and unknown-subject fallback', () => {
-    const t = sectionText(
+  it('reads title and countdown, full name, where and when, calendar link', () => {
+    const lines = sectionText(
       buildConferenceCard({
         kind: 'event',
-        conference: conference({ sub: ['SEC', 'UNKNOWN_CODE'] }),
+        conference: conference({ sub: ['SEC', 'UNKNOWN_CODE'], date: 'June 22-26, 2026' }),
         start: DateTime.fromISO('2026-06-22T00:00:00'),
         daysLeft: 7,
       })
-    );
-    expect(t).toContain('📍 Verona, Italy');
-    expect(t).toContain('Starts *Jun 22, 2026*');
-    expect(t).toContain('in 1 week');
-    expect(t).toContain('📌 UNKNOWN_CODE');
+    ).split('\n');
+    expect(lines[0]).toBe('🟡 *<https://petsymposium.org|PETS 2026>* · starts in 1 week');
+    expect(lines[1]).toBe('Privacy Enhancing Technologies Symposium');
+    expect(lines[2]).toBe('📍 Verona, Italy · June 22-26, 2026 · Security, UNKNOWN_CODE');
+    expect(lines).toHaveLength(4);
   });
 });
 
 describe('cardList', () => {
   it('separates cards with dividers', () => {
     const items = ['a', 'b', 'c'].map((id) => deadlineCard(id, 3));
-    const types = cardList(items).map((b) => b.type);
-    expect(types).toEqual(['section', 'actions', 'divider', 'section', 'actions', 'divider', 'section', 'actions']);
+    expect(cardList(items).map((b) => b.type)).toEqual(['section', 'divider', 'section', 'divider', 'section']);
   });
 });
 
@@ -153,18 +145,27 @@ describe('buildConferenceDetails', () => {
     vi.useRealTimers();
   });
 
-  it('shows the card plus full name, place and note', () => {
-    const msg = buildConferenceDetails(conference({ deadlines: [{ type: 'paper', due: '2026-03-01 12:00' }], note: 'Hybrid' }));
-    const all = JSON.stringify(msg.blocks);
-    expect(all).toContain('Mar 1, 2026');
-    expect(all).toContain('Privacy Enhancing Technologies Symposium');
-    expect(all).toContain('📍 Verona, Italy');
-    expect(all).toContain('ℹ️ Hybrid');
+  const paper = { deadlines: [{ type: 'paper' as const, due: '2026-03-01 12:00' }] };
+
+  it('adds the note and the papers link under the card', () => {
+    const msg = buildConferenceDetails(conference({ ...paper, note: 'Hybrid', paperslink: 'https://x/papers' }));
+    expect(sectionText(msg.blocks)).toContain('Mar 1, 2026');
+    expect(msg.blocks[1]).toMatchObject({
+      type: 'context',
+      elements: [{ text: 'ℹ️ Hybrid  ·  📄 <https://x/papers|Papers>' }],
+    });
   });
 
-  it('explains a missing deadline', () => {
+  it('is just the card without a note or papers', () => {
+    expect(buildConferenceDetails(conference(paper)).blocks.map((b) => b.type)).toEqual(['section']);
+  });
+
+  it('explains a missing deadline in the card', () => {
     const msg = buildConferenceDetails(conference({ deadline_status: 'tba' }));
     expect(msg.text).toBe('PETS 2026 - Deadline to be announced');
+    const text = sectionText(msg.blocks);
+    expect(text).toContain('_Deadline to be announced_');
+    expect(text).toContain('Privacy Enhancing Technologies Symposium');
   });
 });
 
@@ -183,7 +184,7 @@ describe('formatDeadlineUrgency', () => {
 
 describe('formatEventCountdown', () => {
   it('handles today and future', () => {
-    expect(formatEventCountdown(0)).toBe('starting today');
+    expect(formatEventCountdown(0)).toBe('today');
     expect(formatEventCountdown(1)).toBe('in 1 day');
     expect(formatEventCountdown(7)).toBe('in 1 week');
   });
@@ -206,19 +207,11 @@ describe('upcomingCards', () => {
   const ids = (items: ConferenceCardItem[]) => items.map((i) => `${i.kind}:${i.conference.id}`);
 
   it('keeps events with no open deadline that are still ahead, after the open deadlines', () => {
-    expect(ids(upcomingCards([attendance, open, past, closed, sooner], 10))).toEqual([
+    expect(ids(upcomingCards([attendance, open, past, closed, sooner]))).toEqual([
       'deadline:sooner',
       'deadline:open',
       'event:closed',
       'event:attendance',
-    ]);
-  });
-
-  it('caps the list', () => {
-    expect(ids(upcomingCards([attendance, open, closed, sooner], 3))).toEqual([
-      'deadline:sooner',
-      'deadline:open',
-      'event:closed',
     ]);
   });
 });

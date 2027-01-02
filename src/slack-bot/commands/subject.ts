@@ -3,38 +3,19 @@ import { filterBySubject } from '@/utils/conferenceQueries';
 import { SUBJECT_LABELS, resolveSubjectCode } from '@/constants/subjects';
 import { getConferences } from '../lib/conferences';
 import { upcomingCards } from '../lib/messages/cards';
-import { buildResultList } from '../lib/messages/replies';
-import { plural, section } from '../lib/messages/blocks';
+import { buildNotice, buildResultList, buildSubjectPicker } from '../lib/messages/replies';
 import type { CommandContext } from './index';
 
-/** /conf-subject <code>; lists the subject codes when none is given. */
-export async function handleSubject({ text }: CommandContext): Promise<BlockKitMessage> {
-  if (!text) {
-    const available = Object.entries(SUBJECT_LABELS)
-      .map(([code, label]) => `• \`${code}\` - ${label}`)
-      .join('\n');
-    return {
-      blocks: [section(`📚 *Available Subjects:*\n${available}\n\n*Usage:* \`/conf-subject ML\``)],
-      text: 'Please specify a subject code',
-    };
-  }
+/** /conf-subject <subject>, by code or name; offers the subjects as buttons when it is missing or unknown. */
+export async function handleSubject({ text }: Pick<CommandContext, 'text'>): Promise<BlockKitMessage> {
+  if (!text) return buildSubjectPicker('📚 Which subject?');
 
-  const subject = resolveSubjectCode(text) ?? text;
-  const filtered = filterBySubject(await getConferences(), subject);
-  if (filtered.length === 0) {
-    return {
-      blocks: [
-        section(
-          `❌ No conferences found for subject "*${subject}*"\n\nUse \`/conf-subject\` without arguments to see available subjects.`
-        ),
-      ],
-      text: `No conferences found for subject: ${subject}`,
-    };
-  }
+  const subject = resolveSubjectCode(text);
+  if (!subject) return buildSubjectPicker(`📚 There is no subject "${text}". Pick one:`);
 
-  return buildResultList(
-    `📚 ${SUBJECT_LABELS[subject] || subject} Conferences`,
-    `Found ${plural(filtered.length, 'conference')}`,
-    upcomingCards(filtered, 10)
-  );
+  const label = SUBJECT_LABELS[subject];
+  const items = upcomingCards(filterBySubject(await getConferences(), subject));
+  return items.length > 0
+    ? buildResultList(`📚 ${label}`, items)
+    : buildNotice(`📚 Nothing upcoming in ${label} right now.`);
 }

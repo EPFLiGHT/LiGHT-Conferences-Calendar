@@ -29,10 +29,16 @@ export function clearTeamClient(teamId?: string): void {
   botUserIds.delete(cacheKey(teamId));
 }
 
-/** Posts to a channel, or DMs a user when `channel` is a user ID. */
+/** Posts to a channel, or DMs a user when `channel` is a user ID; no previews for the cards' many links. */
 export async function postMessage(channel: string, message: BlockKitMessage, teamId?: string): Promise<void> {
   const client = await getSlackClient(teamId);
-  await client.chat.postMessage({ channel, blocks: message.blocks, text: message.text });
+  await client.chat.postMessage({
+    channel,
+    blocks: message.blocks,
+    text: message.text,
+    unfurl_links: false,
+    unfurl_media: false,
+  });
 }
 
 /** Whether `userId` is this app's bot user in the team, from install metadata or auth.test. */

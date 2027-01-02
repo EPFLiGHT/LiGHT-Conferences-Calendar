@@ -7,8 +7,7 @@ import { handleUpcoming } from './upcoming';
 import { handleSearch } from './search';
 import { handleSubject } from './subject';
 import { handleInfo } from './info';
-import { handleSubscribe, handleUnsubscribe } from './notifications';
-import { handleSettings } from './settings';
+import { handleSettings, handleSubscribe, handleUnsubscribe } from './notifications';
 
 export interface CommandContext {
   userId: string;

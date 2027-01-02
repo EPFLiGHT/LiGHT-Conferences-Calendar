@@ -3,11 +3,19 @@
 import type { KnownBlock } from '@slack/web-api';
 import type { BlockKitMessage } from '@/types/slack';
 import { NOTIFICATION_CONFIG } from '../../config/constants';
-import { cardList, groupDeadlineItems, type ConferenceCardItem, type DeadlineItem, type EventStartItem } from './cards';
-import { context, divider, header, plural, section } from './blocks';
+import {
+  cardList,
+  formatCountdown,
+  groupDeadlineItems,
+  soonestDaysLeft,
+  type ConferenceCardItem,
+  type DeadlineItem,
+  type EventStartItem,
+} from './cards';
+import { context, divider, header, section } from './blocks';
 
 export interface DigestStyle {
-  /** Notification text, and the header when nothing is coming up. */
+  /** Header and notification text when nothing is coming up. */
   title: string;
   footer: string;
 }
@@ -23,6 +31,7 @@ export const DM_DIGEST: DigestStyle = {
 };
 
 const SLACK_MAX_BLOCKS = 50;
+const NOTIFICATION_EVENTS = 3;
 
 type DigestParams = DigestStyle & {
   deadlines: DeadlineItem[];
@@ -69,7 +78,6 @@ function renderDigest(params: DigestParams, maxItems: number): BlockKitMessage {
 
   const sections: Array<[string, ConferenceCardItem[]]> = [];
   if (deadlines.length > 0) {
-    // Cards (one per event) are capped; the summary below still counts deadlines.
     sections.push(['⏳ Deadlines approaching', groupDeadlineItems(deadlines).map((card) => ({ kind: 'deadline' as const, ...card }))]);
   }
   if (eventStarts.length > 0) {
@@ -80,15 +88,18 @@ function renderDigest(params: DigestParams, maxItems: number): BlockKitMessage {
       ? sections.flatMap(([heading, items], i) => [...(i === 0 ? [] : [divider]), ...digestSection(heading, items, i === 0)])
       : [header(title), dateLine, divider, section('✨ Nothing coming up right now. Check back later!')];
 
-  const summary = [
-    deadlines.length > 0 && plural(deadlines.length, 'deadline'),
-    eventStarts.length > 0 && `${plural(eventStarts.length, 'event')} starting soon`,
-  ].filter(Boolean);
-
   return {
     blocks: [...body, divider, context(footer)],
-    text: summary.length > 0 ? `${title}: ${summary.join(' • ')}` : title,
+    text: notificationText(sections.flatMap(([, items]) => items)) || title,
   };
+}
+
+/** The soonest events by name, e.g. "MICCAI: 6 days left, ICML: 13 days left and 2 more". */
+function notificationText(items: ConferenceCardItem[]): string {
+  const soonest = [...items].sort((a, b) => soonestDaysLeft(a) - soonestDaysLeft(b));
+  const named = soonest.slice(0, NOTIFICATION_EVENTS).map((item) => `${item.conference.title}: ${formatCountdown(item)}`);
+  const more = items.length - named.length;
+  return named.join(', ') + (more > 0 ? ` and ${more} more` : '');
 }
 
 function formatDigestDate(date: Date): string {

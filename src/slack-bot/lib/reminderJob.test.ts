@@ -35,7 +35,7 @@ async function runOn(day: number) {
 async function postedOn(day: number): Promise<string[]> {
   send.mockClear();
   await runOn(day);
-  return [...JSON.stringify(send.mock.calls).matchAll(/"ics_([^"]+)"/g)].map((m) => m[1]);
+  return [...JSON.stringify(send.mock.calls).matchAll(/\/api\/calendar\/([^|]+)\|/g)].map((m) => m[1]);
 }
 
 describe('runReminderJob', () => {

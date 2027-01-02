@@ -23,4 +23,9 @@ describe('resolveSubjectCode', () => {
     expect(resolveSubjectCode('BIO')).toBeNull();
     expect(resolveSubjectCode('')).toBeNull();
   });
+
+  it('matches the subject name as well as its code', () => {
+    expect(resolveSubjectCode('machine learning')).toBe('ML');
+    expect(resolveSubjectCode('Security')).toBe('SEC');
+  });
 });

@@ -53,6 +53,13 @@ describe('interactions', () => {
     expect(body.text).toContain('https://conferences-calendar.vercel.app/api/calendar/pets26');
   });
 
+  it('answers a subject button with its events, keeping the picker', async () => {
+    const body = await (await POST(buttonClick('subject_SEC'))).json();
+
+    expect(body).toMatchObject({ response_type: 'ephemeral', replace_original: false });
+    expect(JSON.stringify(body.blocks)).toContain('PETS 2026');
+  });
+
   it('turns reminders on from the Home tab and republishes it with the new state', async () => {
     const res = await POST(homeButtonClick('enable_notifications'));
 
@@ -72,7 +79,7 @@ describe('interactions', () => {
   });
 
   it('acknowledges link-button clicks without replying', async () => {
-    const res = await POST(buttonClick('ics_pets26'));
+    const res = await POST(buttonClick('website_pets26'));
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });

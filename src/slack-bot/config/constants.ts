@@ -11,29 +11,33 @@ interface CommandInfo {
   name: string;
   args?: string;
   description: string;
-  /** Sample arguments shown in /conf-help. */
+  /** Sample argument shown in /conf-help. */
   example?: string;
+  /** Section of /conf-help, which does not list itself. */
+  group?: 'find' | 'reminders';
 }
 
 const COMMAND_LIST = [
-  { name: '/conf-upcoming', description: 'Show upcoming conference deadlines' },
-  { name: '/conf-search', args: '<query>', description: 'Search conferences by name', example: 'CVPR' },
+  { name: '/conf-upcoming', group: 'find', description: "See what's coming up next" },
+  { name: '/conf-search', args: '<name or place>', group: 'find', description: 'Search by name, city or country', example: 'geneva' },
   {
     name: '/conf-subject',
-    args: '<code>',
-    description: 'Filter conferences by subject (ML, CV, NLP, SEC, etc.)',
-    example: 'ML',
+    args: '<subject>',
+    group: 'find',
+    description: 'Browse the events of one subject',
+    example: 'global health',
   },
   {
     name: '/conf-info',
-    args: '<id-or-name>',
-    description: 'Get detailed information about a specific conference',
-    example: 'NeurIPS',
+    args: '<name>',
+    group: 'find',
+    description: 'Get every deadline and link of one event',
+    example: 'ICML',
   },
-  { name: '/conf-subscribe', description: 'Enable deadline notifications (DMs)' },
-  { name: '/conf-unsubscribe', description: 'Disable deadline notifications' },
-  { name: '/conf-settings', description: 'View your notification settings' },
-  { name: '/conf-help', description: 'Show all available commands' },
+  { name: '/conf-subscribe', group: 'reminders', description: 'Turn on reminders in your DMs' },
+  { name: '/conf-unsubscribe', group: 'reminders', description: 'Turn reminders off' },
+  { name: '/conf-settings', group: 'reminders', description: 'Check whether reminders are on' },
+  { name: '/conf-help', description: 'Show all commands' },
 ] as const satisfies readonly CommandInfo[];
 
 /** Every slash command in help order; commands/index.ts binds a handler to each name. */

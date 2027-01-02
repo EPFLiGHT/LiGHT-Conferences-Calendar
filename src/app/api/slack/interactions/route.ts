@@ -1,7 +1,8 @@
 import type { NextResponse } from 'next/server';
 import { withSlackMiddleware } from '@/slack-bot/lib/middleware';
 import { acknowledgeResponse, ephemeralReply, successResponse, type EphemeralReply } from '@/slack-bot/lib/responses';
-import { buildErrorMessage, buildSuccessMessage, buildSettingsPanel } from '@/slack-bot/lib/messages/replies';
+import { handleSubject } from '@/slack-bot/commands/subject';
+import { buildNotice, buildRemindersPanel } from '@/slack-bot/lib/messages/replies';
 import { enableNotifications, disableNotifications } from '@/slack-bot/lib/userPreferences';
 import { appUrl } from '@/slack-bot/lib/appUrl';
 import { publishHome } from '@/slack-bot/lib/appHome';
@@ -15,21 +16,23 @@ const RESPONSE_URL_TIMEOUT_MS = 3000;
 
 // Reminders already posted carry action buttons `calendar_<id>`, which still need a reply with the link.
 const LEGACY_CALENDAR_PREFIX = 'calendar_';
+const SUBJECT_PREFIX = 'subject_';
 
 /** The reply to a button click, or null when the click needs only an acknowledgement (link buttons). */
 async function replyToAction(actionId: string, userId: string, teamId?: string): Promise<EphemeralReply | null> {
   if (actionId === 'enable_notifications') {
-    return ephemeralReply(buildSettingsPanel(await enableNotifications(userId, teamId)), true);
+    return ephemeralReply(buildRemindersPanel((await enableNotifications(userId, teamId)).notificationsEnabled), true);
   }
   if (actionId === 'disable_notifications') {
-    return ephemeralReply(buildSettingsPanel(await disableNotifications(userId)), true);
+    return ephemeralReply(buildRemindersPanel((await disableNotifications(userId)).notificationsEnabled), true);
+  }
+  if (actionId.startsWith(SUBJECT_PREFIX)) {
+    return ephemeralReply(await handleSubject({ text: actionId.slice(SUBJECT_PREFIX.length) }), false);
   }
   if (actionId.startsWith(LEGACY_CALENDAR_PREFIX)) {
     const calendarUrl = `${appUrl()}/api/calendar/${actionId.slice(LEGACY_CALENDAR_PREFIX.length)}`;
     return ephemeralReply(
-      buildSuccessMessage(
-        `To add this conference to your calendar, visit:\n${calendarUrl}\n\nThis will download an ICS file that you can import into your calendar app.`
-      ),
+      buildNotice(`📅 <${calendarUrl}|Download the calendar file>, then open it with your calendar app.`),
       false
     );
   }
@@ -66,7 +69,7 @@ async function handleInteraction(payload: SlackInteractionPayload, teamId?: stri
     reply = await replyToAction(actionId, userId, teamId);
   } catch (error) {
     logger.error('Button action failed', { actionId, userId, teamId, error });
-    reply = ephemeralReply(buildErrorMessage('Something went wrong. Please try again.'), false);
+    reply = ephemeralReply(buildNotice('❌ Something went wrong. Please try again in a moment.'), false);
   }
   if (!reply) return acknowledgeResponse();
 

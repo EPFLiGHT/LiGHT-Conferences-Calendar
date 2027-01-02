@@ -1,13 +1,13 @@
 /** The conference card every list, digest and /conf-info reply is built from. */
 
-import type { Button, KnownBlock } from '@slack/web-api';
+import type { Button, KnownBlock, SectionBlock } from '@slack/web-api';
 import type { DateTime } from 'luxon';
 import type { Conference, DeadlineInfo } from '@/types/conference';
 import type { BlockKitMessage } from '@/types/slack';
 import { getDaysUntilDeadline, getUpcomingDeadlines, getUpcomingEvents } from '@/utils/conferenceQueries';
 import { getCardDeadlines, getNoDeadlineLabel } from '@/utils/parser';
 import { DEADLINE_GROUP_EMOJIS } from '@/constants/deadlineTypes';
-import { SUBJECT_LABELS, SUBJECT_EMOJIS } from '@/constants/subjects';
+import { SUBJECT_LABELS } from '@/constants/subjects';
 import { URGENCY_EMOJIS, URGENCY_CONFIG } from '../../config/constants';
 import { appUrl } from '../appUrl';
 import { context, divider, plural, section } from './blocks';
@@ -40,7 +40,7 @@ export function groupDeadlineItems(items: DeadlineItem[]): DeadlineCardItem[] {
  * Cards for conferences still ahead: each open one's next deadline (soonest due), then those with
  * no open deadline but a future start (soonest first), so attendance-only events still show.
  */
-export function upcomingCards(conferences: Conference[], limit: number): ConferenceCardItem[] {
+export function upcomingCards(conferences: Conference[]): ConferenceCardItem[] {
   const deadlines = getUpcomingDeadlines(conferences).map(({ conference, deadline }) => ({
     kind: 'deadline' as const,
     conference,
@@ -51,28 +51,43 @@ export function upcomingCards(conferences: Conference[], limit: number): Confere
     kind: 'event' as const,
     ...e,
   }));
-  return [...deadlines, ...events].slice(0, limit);
+  return [...deadlines, ...events];
 }
 
 export function buildConferenceCard(item: ConferenceCardItem): KnownBlock[] {
   const { conference } = item;
-  const daysLeft = item.kind === 'deadline' ? Math.min(...item.deadlines.map((d) => d.daysLeft)) : item.daysLeft;
-  const lines = [`${urgencyEmoji(daysLeft)} *${conference.title} ${conference.year}*  ${subjectTags(conference.sub)}`];
+  const emoji = urgencyEmoji(soonestDaysLeft(item));
+  if (item.kind === 'event') return [card(conference, emoji, { countdown: formatCountdown(item) })];
 
-  if (item.kind === 'deadline') {
+  // A lone open deadline's countdown sits by the title; several, or a passed one, keep their own.
+  const byTitle = item.deadlines.length === 1 && item.deadlines[0].daysLeft >= 0;
+  const details = item.deadlines.map(({ deadline: { datetime, group, label }, daysLeft }) => {
     // The conference's own zone, as its website states it; local would be the server's (UTC).
-    for (const { deadline, daysLeft: left } of item.deadlines) {
-      const { datetime } = deadline;
-      lines.push(
-        `${DEADLINE_GROUP_EMOJIS[deadline.group]} ${deadline.label}: *${datetime.toFormat('MMM d, yyyy')}* (${datetime.zoneName}) · ⏰ ${formatDeadlineUrgency(left)}`
-      );
-    }
-  } else {
-    if (conference.place) lines.push(`📍 ${conference.place}`);
-    lines.push(`📆 Starts *${item.start.toFormat('MMM d, yyyy')}* · ${formatEventCountdown(item.daysLeft)}`);
-  }
+    const line = `${DEADLINE_GROUP_EMOJIS[group]} ${label}: *${datetime.toFormat('MMM d, yyyy')}* (${datetime.zoneName})`;
+    return byTitle ? line : `${line} · ${formatDeadlineUrgency(daysLeft)}`;
+  });
+  return [card(conference, emoji, { countdown: byTitle ? formatCountdown(item) : undefined, details })];
+}
 
-  return [section(lines.join('\n')), { type: 'actions', elements: cardButtons(conference) }];
+function card(
+  conference: Conference,
+  emoji: string,
+  { countdown, details = [] }: { countdown?: string; details?: string[] }
+): SectionBlock {
+  const { id, title, full_name, place, date, sub, link } = conference;
+  const lines = [
+    [`${emoji} ${eventName(conference)}`, countdown].filter(Boolean).join(' · '),
+    full_name !== title && full_name,
+    ...details,
+    `📍 ${[place, date, sub.map((s) => SUBJECT_LABELS[s] || s).join(', ')].filter(Boolean).join(' · ')}`,
+    `📅 <${appUrl()}/api/calendar/${id}|Add to calendar>`,
+  ];
+  return { ...section(lines.filter(Boolean).join('\n')), ...(link && { accessory: websiteButton(id, link) }) };
+}
+
+/** Title and year, linked to the website when there is one. */
+export function eventName({ title, year, link }: Conference): string {
+  return link ? `*<${link}|${title} ${year}>*` : `*${title} ${year}*`;
 }
 
 /** Cards separated by dividers. */
@@ -80,47 +95,51 @@ export function cardList(items: ConferenceCardItem[]): KnownBlock[] {
   return items.flatMap((item, i) => [...(i === 0 ? [] : [divider]), ...buildConferenceCard(item)]);
 }
 
-/** /conf-info reply: the card (every upcoming deadline, else the latest passed one) plus full name, place and note. */
+/** /conf-info reply: the card (every upcoming deadline, else the latest passed one) plus note and papers. */
 export function buildConferenceDetails(conference: Conference): BlockKitMessage {
-  const details = context(
-    [conference.full_name, conference.place && `📍 ${conference.place}`, conference.note && `ℹ️ ${conference.note}`]
-      .filter(Boolean)
-      .join('  ·  ')
-  );
+  const { note, paperslink } = conference;
+  const extras = [note && `ℹ️ ${note}`, paperslink && `📄 <${paperslink}|Papers>`].filter(Boolean).join('  ·  ');
+  const details = extras ? [context(extras)] : [];
   const name = `${conference.title} ${conference.year}`;
   const { shown } = getCardDeadlines(conference, Infinity);
 
   if (shown.length === 0) {
     const noDeadline = getNoDeadlineLabel(conference);
-    return { blocks: [section(`📅 *${name}*\n_${noDeadline}_`), details], text: `${name} - ${noDeadline}` };
+    return {
+      blocks: [card(conference, '📅', { details: [`_${noDeadline}_`] }), ...details],
+      text: `${name} - ${noDeadline}`,
+    };
   }
 
   const deadlines = shown.map((deadline) => ({ deadline, daysLeft: getDaysUntilDeadline(deadline) }));
-  const card = buildConferenceCard({ kind: 'deadline', conference, deadlines });
-  return { blocks: [...card, details], text: `${name} - ${shown.map((d) => d.label).join(', ')}` };
+  return {
+    blocks: [...buildConferenceCard({ kind: 'deadline', conference, deadlines }), ...details],
+    text: `${name} - ${shown.map((d) => d.label).join(', ')}`,
+  };
 }
 
-function cardButtons(conference: Conference): Button[] {
-  const button = (text: string, url: string, extra?: Partial<Button>): Button => ({
+function websiteButton(id: string, url: string): Button {
+  return {
     type: 'button',
-    text: { type: 'plain_text', text, emoji: true },
+    text: { type: 'plain_text', text: '🌐 Website', emoji: true },
     url,
-    ...extra,
-  });
-
-  return [
-    ...(conference.link ? [button('🌐 Website', conference.link, { style: 'primary' })] : []),
-    // Must not start with `calendar_`: the interactions route replies to those with a message.
-    button('📅 Add to Calendar', `${appUrl()}/api/calendar/${conference.id}`, { action_id: `ics_${conference.id}` }),
-    ...(conference.paperslink ? [button('📄 Papers', conference.paperslink)] : []),
-  ];
+    action_id: `website_${id}`,
+  };
 }
 
-function subjectTags(subjects: string[]): string {
-  return subjects.map((s) => `${SUBJECT_EMOJIS[s] || '📌'} ${SUBJECT_LABELS[s] || s}`).join(', ');
+/** Days until the card's nearest date. */
+export function soonestDaysLeft(item: ConferenceCardItem): number {
+  return item.kind === 'deadline' ? Math.min(...item.deadlines.map((d) => d.daysLeft)) : item.daysLeft;
+}
+
+/** Time left until the card's nearest date, e.g. "6 days left" or "starts in 1 day". */
+export function formatCountdown(item: ConferenceCardItem): string {
+  const daysLeft = soonestDaysLeft(item);
+  return item.kind === 'deadline' ? formatDeadlineUrgency(daysLeft) : `starts ${formatEventCountdown(daysLeft)}`;
 }
 
 export function urgencyEmoji(daysLeft: number): string {
+  if (daysLeft < 0) return '📅';
   if (daysLeft <= URGENCY_CONFIG.CRITICAL_DAYS) return URGENCY_EMOJIS.critical;
   if (daysLeft <= URGENCY_CONFIG.URGENT_DAYS) return URGENCY_EMOJIS.urgent;
   if (daysLeft <= URGENCY_CONFIG.UPCOMING_DAYS) return URGENCY_EMOJIS.upcoming;
@@ -141,6 +160,6 @@ export function formatDeadlineUrgency(daysLeft: number): string {
 }
 
 export function formatEventCountdown(daysLeft: number): string {
-  if (daysLeft <= 0) return 'starting today';
+  if (daysLeft <= 0) return 'today';
   return `in ${formatTimeRemaining(daysLeft)}`;
 }

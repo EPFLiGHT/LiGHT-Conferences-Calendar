@@ -9,10 +9,8 @@ import type { SlackCommandPayload } from '@/types/slack-payloads';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const TIMEOUT_TEXT =
-  '⏱️ The request timed out while fetching conference data. This usually happens when the data source is slow to respond. Please try again in a moment.';
-const ERROR_TEXT =
-  '❌ An error occurred processing your command. Please try again or contact support if the issue persists.';
+const TIMEOUT_TEXT = '⏱️ This is taking longer than usual. Please try again in a moment.';
+const ERROR_TEXT = '❌ Something went wrong. Please try again in a moment.';
 
 /** Runs the command's handler; the one place a failed command turns into a reply. */
 async function handleSlashCommand(payload: SlackCommandPayload, teamId?: string): Promise<NextResponse> {

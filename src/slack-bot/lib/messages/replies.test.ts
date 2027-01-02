@@ -1,68 +1,71 @@
 import { describe, it, expect } from 'vitest';
-import { buildResultList, buildErrorMessage, buildHelpMessage, buildSettingsPanel } from './replies';
+import { buildResultList, buildHelpMessage, buildRemindersPanel, buildSubjectPicker } from './replies';
 import { COMMANDS } from '../../config/constants';
-import { deadlineCard, eventItem } from '@/slack-bot/testing/fixtures';
+import { SUBJECT_LABELS } from '@/constants/subjects';
+import { deadlineCard, eventItem, sectionText } from '@/slack-bot/testing/fixtures';
 
 const all = (blocks: unknown[]) => JSON.stringify(blocks);
 
 describe('buildResultList (/conf-search, /conf-subject results)', () => {
-  const items = [deadlineCard('pets25', 5)];
+  const items = (count: number) => Array.from({ length: count }, (_, i) => deadlineCard(`e${i}`, i + 1));
 
-  it('titles the list as the caller asks', () => {
-    const msg = buildResultList('🔍 Search results for "pets"', 'Found 1 conference', items);
-    expect(msg.blocks[0]).toMatchObject({ type: 'header', text: { text: '🔍 Search results for "pets"' } });
-    expect(all(msg.blocks)).toContain('Found 1 conference');
+  it('opens with the title and how many events are coming up', () => {
+    const msg = buildResultList('🔍 Results for "pets"', items(1));
+    expect(msg.blocks[0]).toMatchObject({ type: 'header', text: { text: '🔍 Results for "pets"' } });
+    expect(msg.blocks[1]).toMatchObject({ type: 'context', elements: [{ text: '1 upcoming event' }] });
+    expect(msg.text).toBe('🔍 Results for "pets": 1 upcoming event');
   });
 
-  it('renders each item via the shared card', () => {
-    const text = all(buildResultList('Results', 'Found 1 conference', items).blocks);
+  it('shows the next ten of a longer list and says so', () => {
+    const msg = buildResultList('Results', items(14));
+    expect(msg.blocks.filter((b) => b.type === 'section')).toHaveLength(10);
+    expect(msg.blocks[1]).toMatchObject({ elements: [{ text: 'Next 10 of 14 upcoming events' }] });
+  });
+
+  it('renders deadlines and event starts via the shared card', () => {
+    const text = sectionText(buildResultList('Results', [...items(1), { kind: 'event', ...eventItem('gais27', 214) }]).blocks);
     expect(text).toContain('Mar 1, 2026');
-    expect(text).not.toContain('23:59');
-    expect(text).toContain('🌐 Website');
-    expect(text).toContain('📅 Add to Calendar');
-  });
-
-  it('renders an event with no open deadline by its start date', () => {
-    const text = all(buildResultList('Results', 'Found 1 conference', [{ kind: 'event', ...eventItem('gais27', 214) }]).blocks);
     expect(text).toContain('GAIS27');
-    expect(text).toContain('Starts *Jun 22, 2026*');
-  });
-
-  it('shows an empty-state message when nothing is upcoming', () => {
-    expect(all(buildResultList('Results', 'Found 1 conference', []).blocks)).toContain('Nothing upcoming');
+    expect(text).toContain('starts in 7 months');
   });
 });
 
 describe('buildHelpMessage', () => {
-  it('lists every command with its usage and examples', () => {
-    const text = all(buildHelpMessage().blocks);
-    for (const command of COMMANDS) expect(text).toContain(command.description);
-    expect(text).toContain('/conf-search <query>');
-    expect(text).toContain('/conf-search CVPR');
+  const text = sectionText(buildHelpMessage().blocks);
+
+  it('gives each other command one line, as something to type', () => {
+    for (const { name, example, description } of COMMANDS.filter((c) => c.name !== '/conf-help')) {
+      expect(text.split('\n')).toContain(`\`${example ? `${name} ${example}` : name}\`  ${description}`);
+    }
+    expect(text).not.toContain('<');
+  });
+
+  it('groups finding events and reminders', () => {
+    expect(text.indexOf('*Find events*')).toBeLessThan(text.indexOf('/conf-info'));
+    expect(text.indexOf('/conf-info')).toBeLessThan(text.indexOf('*Get reminders*'));
+    expect(text.indexOf('*Get reminders*')).toBeLessThan(text.indexOf('/conf-subscribe'));
   });
 });
 
-describe('buildSettingsPanel', () => {
-  const prefs = {
-    slackUserId: 'U1',
-    notificationsEnabled: true,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  };
-
-  it('shows the status, the reminder days and a toggle', () => {
-    const msg = buildSettingsPanel(prefs);
-    const text = all(msg.blocks);
-    expect(text).toContain('✅ Enabled');
-    expect(text).toContain('30, 7, 3 days before');
-    expect(text).toContain('disable_notifications');
-    expect(text).not.toContain('edit_subjects');
-    expect(all(buildSettingsPanel({ ...prefs, notificationsEnabled: false }).blocks)).toContain('enable_notifications');
+describe('buildSubjectPicker', () => {
+  it('offers every subject by name as a button', () => {
+    const { blocks } = buildSubjectPicker('Pick one:');
+    const buttons = (blocks[1] as { elements: Array<{ action_id: string; text: { text: string } }> }).elements;
+    expect(sectionText(blocks)).toBe('Pick one:');
+    expect(buttons.map((b) => [b.action_id, b.text.text])).toEqual(
+      Object.entries(SUBJECT_LABELS).map(([code, label]) => [`subject_${code}`, label])
+    );
   });
 });
 
-describe('buildErrorMessage', () => {
-  it('puts the error in the fallback text', () => {
-    expect(buildErrorMessage('boom').text).toContain('boom');
+describe('buildRemindersPanel', () => {
+  const panel = (enabled: boolean) => all(buildRemindersPanel(enabled).blocks);
+
+  it('says whether reminders are on, when they come, and offers the opposite', () => {
+    expect(panel(true)).toContain('Reminders are on');
+    expect(panel(true)).toContain('30, 7 and 3 days before each deadline and event start');
+    expect(panel(true)).toContain('"action_id":"disable_notifications"');
+    expect(panel(false)).toContain('Reminders are off');
+    expect(panel(false)).toContain('"action_id":"enable_notifications"');
   });
 });

@@ -50,17 +50,18 @@ Under **Basic Information → App Credentials**, copy the signing secret.
 
 ### 5. Slash commands
 
-Under **Slash Commands**, create one command per entry below. They all share the same request URL: `https://your-project.vercel.app/api/slack/commands`.
+Under **Slash Commands**, create one command per entry below. They all share the same request URL: `https://your-project.vercel.app/api/slack/commands`. Slack shows the description and hint while someone types the command.
 
 ```text
-/conf-upcoming      Next deadlines
-/conf-search        Search by name
-/conf-subject       Filter by subject
-/conf-info          Details for one conference
-/conf-subscribe     Turn reminders on
+Command             Short description                          Usage hint
+/conf-upcoming      See what's coming up next
+/conf-search        Search by name, city or country            geneva
+/conf-subject       Browse the events of one subject           global health
+/conf-info          Get every deadline and link of one event   ICML
+/conf-subscribe     Turn on reminders in your DMs
 /conf-unsubscribe   Turn reminders off
-/conf-settings      View your settings
-/conf-help          List commands
+/conf-settings      Check whether reminders are on
+/conf-help          Show all commands
 ```
 
 ### 6. Interactivity
@@ -123,16 +124,12 @@ npx vercel oidc-policies create --name github-main-deploy \
 
 ## Commands
 
-- `/conf-upcoming`: next 5 deadlines and next 5 conference starts
-- `/conf-search <query>`: search by name (e.g. `/conf-search CVPR`)
-- `/conf-subject <code>`: filter by subject (e.g. `/conf-subject ML`)
-- `/conf-info <id-or-name>`: details for one conference
-- `/conf-subscribe`: turn reminders on
-- `/conf-unsubscribe`: turn them off
-- `/conf-settings`: view your settings and toggle reminders
+- `/conf-upcoming`: next 5 deadlines and next 5 event starts
+- `/conf-search <name or place>`: the next 10 events whose name, city or country matches (e.g. `/conf-search geneva`)
+- `/conf-subject <subject>`: the next 10 events of a subject, by name or code (e.g. `/conf-subject machine learning` or `ML`); without one, a button per subject
+- `/conf-info <name>`: every open deadline and link of one event, in its next edition (add the year for another); a name that fits several events is answered like a search
+- `/conf-subscribe`, `/conf-unsubscribe`, `/conf-settings`: turn DM reminders on, off, or see which; each reply has the button to flip them
 - `/conf-help`: list commands
-
-Subject codes are ML, CV, NLP, DM, HCI, SEC, SE, AI, Global Health, and Health AI. Run `/conf-subject` with no argument to see the list.
 
 ## Reminders
 
