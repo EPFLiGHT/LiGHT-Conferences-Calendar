@@ -1038,7 +1038,7 @@
   year: 2027
   id: cauxartsandpeaceforum27
   deadline_status: attendance
-  link: https://www.iofc.ch/caux-forum-2027
+  link: https://www.iofc.ch/caux-forum-arts-and-peace-2027
   timezone: Europe/Zurich
   place: Caux, Switzerland
   date: Jul 20-23, 2027
@@ -1080,6 +1080,10 @@
   id: genevasciencediplomacyweek27
   deadline_status: attendance
   link: https://www.gesda.global/geneva-science-diplomacy-week
+  deadlines:
+    - type: registration
+      label: Applications
+      due: 2027-01-11 23:59
   timezone: Europe/Zurich
   place: Geneva, Switzerland
   date: Jun 14-18, 2027
@@ -1101,6 +1105,8 @@
   end: '2027-03-04'
   sub: Global Health
   type: summit
+  sync_pin:
+    - start
 
 - title: WHS Regional Meeting
   year: 2027
