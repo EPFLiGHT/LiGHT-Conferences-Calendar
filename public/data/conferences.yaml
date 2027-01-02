@@ -1557,8 +1557,14 @@
   id: uai27
   full_name: Forty-Third Annual Conference on Uncertainty in Artificial Intelligence
   link: https://www.auai.org/uai2027/
+  deadlines:
+    - type: paper
+      due: 2027-02-26 23:59
   timezone: UTC-12
   place: Toronto, Canada
+  date: August 16-20, 2027
+  start: '2027-08-16'
+  end: '2027-08-20'
   sub: ML
   type: conference
 
@@ -2003,7 +2009,7 @@
   year: 2027
   id: unionconf27
   full_name: Union World Conference on Lung Health
-  link: https://theunion.org/
+  link: https://worldlunghealth.org/
   deadlines:
     - type: abstract
       due: 2027-04-13 23:59
