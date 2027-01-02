@@ -1041,11 +1041,12 @@
   link: https://www.iofc.ch/caux-forum-2027
   timezone: Europe/Zurich
   place: Caux, Switzerland
-  date: Jul 20-23, 2027
-  start: '2027-07-20'
-  end: '2027-07-23'
+  date: Jul 13-30, 2027
+  start: '2027-07-13'
+  end: '2027-07-30'
   sub: Global Affairs
   type: summit
+  full_name: Caux Forum
 
 - title: Geneva Peace Forum
   year: 2027
@@ -1096,8 +1097,8 @@
   link: https://www.unocha.org/events/humanitarian-networks-and-partnerships-week-2027
   timezone: Europe/Zurich
   place: Geneva, Switzerland
-  date: Mar 2-4, 2027
-  start: '2027-03-02'
+  date: Feb 22 - Mar 4, 2027
+  start: '2027-02-22'
   end: '2027-03-04'
   sub: Global Health
   type: summit

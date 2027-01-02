@@ -2148,6 +2148,8 @@
   deadlines:
     - type: early_registration
       due: 2027-04-14 23:59
+    - type: abstract
+      due: 2027-05-13 23:59
   timezone: Europe/Zurich
   place: Geneva, Switzerland
   date: Sep 14-16, 2027
