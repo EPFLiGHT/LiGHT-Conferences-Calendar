@@ -175,6 +175,8 @@ scholarship dates included. Every deadline has to come with the exact sentence i
 checked against the page, must name what is due, and is shown in the PR body. A venue whose registration,
 fees or scholarship dates live on other pages lists them under `pages` in `scripts/sync-llm/venues.json`;
 those are read every run and never rewritten.
+Every venue's own pages are read each month; only the fallback agent below stops at a token budget, and the
+PR body names any venue that went without it.
 When a venue moves its dates page (they love doing this every year), a fallback agent finds the new one and
 fixes `scripts/sync-llm/venues.json` in the same PR.
 

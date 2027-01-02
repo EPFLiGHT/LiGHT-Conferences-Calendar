@@ -91,6 +91,16 @@ describe('runSync', () => {
     expect(seen).toEqual(['Other']);
   });
 
+  it('visits the venues in the order asked for, without reordering venues.json', async () => {
+    const seen = [];
+    await run({
+      order: (titles, today) => (today.year === 2026 ? titles.toReversed() : titles),
+      perVenue: async (title, cfg) => { seen.push(title); cfg.seen = true; return {}; },
+    });
+    expect(seen).toEqual(['Other', 'Conf']);
+    expect(Object.keys(JSON.parse(fs.readFileSync(configPath, 'utf8')))).toEqual(['Conf', 'Other']);
+  });
+
   it('refuses a --venue that venues.json does not list', async () => {
     await expect(run({ argv: ['--venue', 'Nope'] })).rejects.toThrow(/Nope/);
     await expect(run({ argv: ['--venue', 'constructor'] })).rejects.toThrow(/constructor/);

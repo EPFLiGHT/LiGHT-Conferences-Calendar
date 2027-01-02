@@ -11,6 +11,9 @@
  * The report adds the page quote behind every change and the tokens each venue
  * cost.
  *
+ * Every venue's own pages are read on every run. Past RUN_MAX_TOKENS no further
+ * venue gets the agent, and the report names the ones that went without.
+ *
  * venues.json format, one entry per synced venue:
  *   { "<title as it appears in the data file>": {
  *       "url": "<page listing the deadlines, read at tier 0>",
@@ -42,8 +45,11 @@ import { renderExtraSections } from './report.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CONFIG_PATH = fileURLToPath(new URL('./venues.json', import.meta.url));
-const RUN_MAX_TOKENS = 500_000;
+const RUN_MAX_TOKENS = 600_000;
 const VENUE_MAX_TOKENS = 80_000;
+
+/** Reverses the venues in even months, so the same ones are not always last in line for the agent. */
+export const alternateOrder = (titles, today) => (today.month % 2 === 0 ? titles.toReversed() : titles);
 
 /** Gate one page's editions, tagging every surviving deadline with that page; gate flags go to `flags`. */
 function gate({ fetcher, today }, title, editions, sourceUrl, flags) {
@@ -92,14 +98,15 @@ async function readPage(ctx, title, cfg, url, usable, prepare = (e) => e) {
  * Climb the tiers for one venue, stopping at the first that yields a submission
  * deadline the gates in gates.js accept (any dated edition for an attendance
  * venue). Exported for tests.
- * @param {{llm, fetcher, search, entries, today, makeBudget}} ctx
+ * @param {{llm, fetcher, search, entries, today, makeBudget, budgetExceeded?: () => string|null}} ctx
+ *   budgetExceeded says whether the run is past its tokens, which rules out the agent.
  * @param {string} title Venue title as in conferences.yaml.
  * @param {{url: string, home?: string, attendance?: boolean}} cfg
  * @returns {Promise<{outcome: string, tier: number, editions?: Array,
  *   sourceUrl?: string, reason?: string, flags: string[]}>}
  */
 export async function syncVenue(ctx, title, cfg) {
-  const { llm, fetcher, search, entries, today, makeBudget } = ctx;
+  const { llm, fetcher, search, entries, today, makeBudget, budgetExceeded } = ctx;
   const usable = (editions) => editions.some((e) => (cfg.attendance
     ? Boolean(e.start_date) || e.deadlines.length > 0
     : e.deadlines.some((d) => DEADLINE_TYPES[d.type]?.group === 'submission')));
@@ -112,6 +119,10 @@ export async function syncVenue(ctx, title, cfg) {
   if (cfg.attendance) {
     if (configured.reason) flags.push(`${title}: ${configured.reason}`);
     return { outcome: 'not_found', tier: 0, reason: configured.reason ?? 'no upcoming dates on the page', flags };
+  }
+  if (budgetExceeded?.()) {
+    if (configured.reason) flags.push(`${title}: ${configured.reason}`);
+    return { outcome: 'not_found', tier: 0, reason: 'agent search skipped, run token budget spent', flags };
   }
   if (configured.reason) flags.push(`${title}: ${configured.reason}; agent fallback`);
 
@@ -147,7 +158,7 @@ const deadlinesOnly = (edition) => ({ ...edition, full_name: null, location: nul
 /**
  * Tier 0 on each of a venue's extra pages (registration, fees, scholarships).
  * Any deadline counts, only years and deadlines are kept, and the agent never runs.
- * @param {object} ctx syncVenue's, plus `budgetExceeded?: () => boolean`.
+ * @param {object} ctx syncVenue's.
  * @returns {Promise<{editions: Array<{year: number, deadlines: Array<object>}>, flags: string[]}>}
  */
 export async function readExtraPages(ctx, title, cfg) {
@@ -155,10 +166,6 @@ export async function readExtraPages(ctx, title, cfg) {
   const flags = [];
   const anyDeadline = (eds) => eds.some((e) => e.deadlines.length > 0);
   for (const url of cfg.pages ?? []) {
-    if (ctx.budgetExceeded?.()) {
-      flags.push(`${title}: run token budget exhausted; extra page ${url} not read`);
-      continue;
-    }
     let page;
     try {
       page = await readPage(ctx, title, cfg, url, anyDeadline, deadlinesOnly);
@@ -182,7 +189,7 @@ export async function readExtraPages(ctx, title, cfg) {
  * successful syncVenue only) combined with its extra pages'. The main page's
  * "no deadlines found" flag stays even when extra pages delivered, and only a
  * main-page find may move venues.json.
- * @param {object} ctx syncVenue's, plus `budgetExceeded?: () => boolean`.
+ * @param {object} ctx syncVenue's.
  * @param {object} out What syncVenue returned for this venue.
  * @returns {Promise<{updates: Array, drafts: Array, flags: string[], evidence: Array}>}
  */
@@ -210,32 +217,29 @@ export async function mergeVenue(ctx, title, cfg, out) {
   return { ...applied, flags: [...flags, ...applied.flags, ...moved] };
 }
 
-async function main() {
-  const apiKey = loadApiKey(REPO_ROOT);
-  if (!apiKey) {
-    console.error('OPENAI_API_KEY is not set (env or .env.local); aborting.');
-    process.exit(1);
-  }
-
+/**
+ * The per-venue step runSync calls, with the evidence and token usage it collects for the report.
+ * @param {{client: object, fetcher: object, search: Function,
+ *   runBudget: {addUsage: Function, exceeded: () => string|null}}} deps client as for createLlm.
+ * @returns {{perVenue: Function, evidence: Array<object>, usageByVenue: Object<string, object>}}
+ */
+export function createVenueSync({ client, fetcher, search, runBudget }) {
   // The run and each venue cap tokens; each agent tier caps its own turns and time.
-  const runBudget = createTokenBudget(RUN_MAX_TOKENS);
   let venueBudget = null;
   const llm = createLlm({
-    client: new OpenAI({ apiKey, maxRetries: 3 }),
+    client,
     onUsage: (u) => {
       runBudget.addUsage(u);
       venueBudget?.addUsage(u);
     },
   });
-  const fetcher = createFetcher();
   const evidence = [];
   const usageByVenue = {};
 
   const perVenue = async (title, cfg, { entries, today }) => {
-    if (runBudget.exceeded()) return { skipped: [`${title}: run token budget exhausted`] };
     venueBudget = createTokenBudget(VENUE_MAX_TOKENS);
     const ctx = {
-      llm, fetcher, search: searchWeb, entries, today,
+      llm, fetcher, search, entries, today,
       makeBudget: () => createTierBudget(venueBudget),
       budgetExceeded: () => runBudget.exceeded(),
     };
@@ -258,10 +262,26 @@ async function main() {
     return merged;
   };
 
+  return { perVenue, evidence, usageByVenue };
+}
+
+async function main() {
+  const apiKey = loadApiKey(REPO_ROOT);
+  if (!apiKey) {
+    console.error('OPENAI_API_KEY is not set (env or .env.local); aborting.');
+    process.exit(1);
+  }
+
+  const runBudget = createTokenBudget(RUN_MAX_TOKENS);
+  const { perVenue, evidence, usageByVenue } = createVenueSync({
+    client: new OpenAI({ apiKey, maxRetries: 3 }), fetcher: createFetcher(), search: searchWeb, runBudget,
+  });
+
   await runSync({
     title: 'LLM web sync report',
     configPath: CONFIG_PATH,
     perVenue,
+    order: alternateOrder,
     extraReport: () => renderExtraSections({ evidence, usageByVenue, totals: runBudget.snapshot() }),
   });
 }

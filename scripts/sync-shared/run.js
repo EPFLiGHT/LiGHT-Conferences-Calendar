@@ -44,6 +44,8 @@ export function parseArgs(argv) {
  *   the first data file holding its title (mutated), and
  *   returns its outcome ({updates, drafts, flags, skipped}, each optional). It may
  *   edit cfg; venues.json is then rewritten.
+ * @param {(titles: string[], today: DateTime) => string[]} [opts.order] The order to visit
+ *   the venues in; as listed in venues.json by default.
  * @param {() => string} [opts.extraReport] Markdown appended to the report.
  * @param {string[]} [opts.argv] Defaults to the process arguments.
  * @param {string[]} [opts.dataPaths] Defaults to conferences.yaml and summits.yaml;
@@ -57,6 +59,7 @@ export async function runSync({
   title,
   configPath,
   perVenue,
+  order = (titles) => titles,
   extraReport = () => '',
   argv = process.argv.slice(2),
   dataPaths = DATA_PATHS,
@@ -77,10 +80,10 @@ export async function runSync({
   });
 
   const run = emptyOutcome();
-  for (const [venueTitle, cfg] of Object.entries(config)) {
+  for (const venueTitle of order(Object.keys(config), today)) {
     if (venue && venueTitle !== venue) continue;
     const { entries } = files.find((f) => f.entries.some((e) => e.title === venueTitle)) ?? files[0];
-    addOutcome(run, await perVenue(venueTitle, cfg, { entries, today }));
+    addOutcome(run, await perVenue(venueTitle, config[venueTitle], { entries, today }));
   }
 
   if (!dryRun) {

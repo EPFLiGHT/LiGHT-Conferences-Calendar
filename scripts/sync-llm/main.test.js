@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { mergeVenue, readExtraPages, syncVenue } from './main.js';
+import { DateTime } from 'luxon';
+import { alternateOrder, createVenueSync, mergeVenue, readExtraPages, syncVenue } from './main.js';
 import { createBudget, createTokenBudget, createTierBudget } from './budget.js';
 import {
   TODAY, edition, deadline, fakeFetcher, fakeLlm, call, toolReply, jsonReply,
@@ -163,6 +164,49 @@ describe('syncVenue tiering', () => {
   });
 });
 
+describe('once the run token budget is spent', () => {
+  const spent = () => {
+    const budget = createTokenBudget(10);
+    budget.addUsage({ input_tokens: 11 });
+    return budget;
+  };
+
+  it('still reads a venue\'s own page and applies its deadlines', async () => {
+    const { entries } = ctx();
+    const { client } = fakeLlm(jsonReply(RESULT));
+    const { perVenue } = createVenueSync({
+      client, fetcher: fakeFetcher({ 'https://hc.example/dates': GOOD_PAGE }), search: async () => [], runBudget: spent(),
+    });
+    const out = await perVenue('HealthConf', { url: 'https://hc.example/dates' }, { entries, today: TODAY });
+    expect(out.skipped ?? []).toEqual([]);
+    expect(entries[0].deadlines).toEqual([{ type: 'paper', due: '2027-05-06 23:59' }]);
+  });
+
+  it('names a venue whose page came up empty instead of starting the agent', async () => {
+    const { client, requests } = fakeLlm(jsonReply({ page_has_dates: false, editions: [] }), notFound(), notFound());
+    const { perVenue, usageByVenue } = createVenueSync({
+      client, fetcher: fakeFetcher({ 'https://hc.example/dates': GOOD_PAGE }), search: async () => [], runBudget: spent(),
+    });
+    const out = await perVenue('HealthConf', { url: 'https://hc.example/dates' }, { entries: ctx().entries, today: TODAY });
+    expect(requests).toHaveLength(1);
+    expect(out.flags).toEqual([
+      'HealthConf: configured page has no deadline information',
+      'HealthConf: no deadlines found (agent search skipped, run token budget spent); check the venue site and venues.json',
+    ]);
+    expect(usageByVenue.HealthConf).toMatchObject({ tier: 0, outcome: 'not_found' });
+  });
+});
+
+describe('alternateOrder', () => {
+  const at = (iso) => DateTime.fromISO(iso, { zone: 'utc' });
+
+  it('reverses the venues every other month, across the new year too', () => {
+    expect(alternateOrder(['a', 'b', 'c'], at('2026-12-01'))).toEqual(['c', 'b', 'a']);
+    expect(alternateOrder(['a', 'b', 'c'], at('2027-01-01'))).toEqual(['a', 'b', 'c']);
+    expect(alternateOrder(['a', 'b', 'c'], at('2027-02-01'))).toEqual(['c', 'b', 'a']);
+  });
+});
+
 describe('syncVenue for attendance-only venues', () => {
   const PAGE = 'Join us at FestConf Barcelona, Spain October 28-30, 2026.';
   const DATES_ONLY = {
@@ -216,12 +260,15 @@ describe('extra pages', () => {
     expect(out.flags).toEqual([]);
   });
 
-  it('flags an extra page that fails and one skipped for budget', async () => {
+  it('flags an extra page that fails', async () => {
     const gone = { url: 'https://hc.example/dates', pages: ['https://hc.example/gone'] };
     expect((await readExtraPages(ctx({ fetcher: fakeFetcher({}), llm: fakeLlm() }), 'HealthConf', gone)).flags)
       .toEqual(['HealthConf: extra page https://hc.example/gone configured URL failed (http 404); fix it in venues.json by hand']);
-    expect((await readExtraPages(ctx({ fetcher: fakeFetcher({}), llm: fakeLlm(), budgetExceeded: () => true }), 'HealthConf', gone)).flags)
-      .toEqual(['HealthConf: run token budget exhausted; extra page https://hc.example/gone not read']);
+  });
+
+  it('reads them even once the run token budget is spent', async () => {
+    const c = ctx({ fetcher: fakeFetcher({ 'https://hc.example/fees': fees }), llm: fakeLlm(jsonReply(feesResult)), budgetExceeded: () => 'tokens' });
+    expect((await readExtraPages(c, 'HealthConf', cfg)).editions).toHaveLength(1);
   });
 
   it('flags an extra page whose model call throws instead of aborting the run', async () => {

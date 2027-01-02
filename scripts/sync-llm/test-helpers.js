@@ -55,7 +55,8 @@ export const jsonReply = (value) => ({ output_text: JSON.stringify(value) });
 
 /**
  * createLlm over a fake client that answers with `replies` in order, then with
- * empty replies. `requests` records every request the client received.
+ * empty replies. `requests` records every request the client received; `client` is
+ * for code that builds its own llm.
  */
 export function fakeLlm(...replies) {
   const queue = [...replies];
@@ -68,7 +69,7 @@ export function fakeLlm(...replies) {
       },
     },
   };
-  return { ...createLlm({ client }), requests };
+  return { ...createLlm({ client }), client, requests };
 }
 
 /** A fetch Response stand-in. */
